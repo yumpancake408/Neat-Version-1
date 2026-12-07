@@ -1,0 +1,9 @@
+﻿{
+    "name":  "KS4_History_Content_Pack",
+    "about":  "Converted content pack",
+    "lessons":  {
+                    "1":  "lesson1.json",
+                    "2":  "lesson2.json",
+                    "3":  "lesson3.json"
+                }
+}

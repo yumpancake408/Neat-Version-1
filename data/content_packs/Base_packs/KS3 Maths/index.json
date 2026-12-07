@@ -1,0 +1,5 @@
+{
+    "name": "Key Stage 3 | Maths",
+    "about": "prebuilt maths content pack inn JSON formatting.",
+    "lessons": {"1": "lesson1.json"}
+}

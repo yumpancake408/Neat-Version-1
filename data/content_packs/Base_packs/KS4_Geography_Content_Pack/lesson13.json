@@ -1,0 +1,10 @@
+﻿{
+    "name":  "River Landscapes",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l13.md",
+                      "2":  "L13T1.quiz",
+                      "3":  "L13T2.quiz"
+                  }
+}

@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Economic Change in the UK",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l21.md",
+                      "2":  "L21T1.quiz",
+                      "3":  "L21T2.quiz"
+                  }
+}

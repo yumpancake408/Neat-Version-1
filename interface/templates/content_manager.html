@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>Content Manager - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Teacher tools</p>
+            <h1>Content Manager</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-grid lesson-manager-grid">
+        {% set grouped_lessons = lessons|groupby('pack_folder') %}
+        <section class="dashboard-main lesson-manager-main card compact-card">
+          <div class="section-head">
+            <h2>Content Packs</h2>
+            <span class="dashboard-count">{{ grouped_lessons|length }}</span>
+          </div>
+
+          <div class="pack-tabs" role="tablist" aria-label="Content packs">
+            {% for pack_group in grouped_lessons %}
+              <button
+                type="button"
+                class="pack-tab{% if loop.first %} pack-tab--active{% endif %}"
+                data-pack="{{ pack_group.grouper }}"
+                role="tab"
+                aria-selected="{{ 'true' if loop.first else 'false' }}"
+              >
+                <span>{{ pack_group.list[0].pack_name }}</span>
+                <span class="pack-tab__count">{{ pack_group.list|length }}</span>
+              </button>
+            {% else %}
+              <p class="muted">No content packs found.</p>
+            {% endfor %}
+          </div>
+
+          <div class="section-head lesson-section-head">
+            <h2 id="selectedPackName">{{ grouped_lessons[0].list[0].pack_name if grouped_lessons else 'Lessons' }}</h2>
+            <span id="selectedPackCount" class="dashboard-count">{{ grouped_lessons[0].list|length if grouped_lessons else 0 }}</span>
+          </div>
+
+          {% for pack_group in grouped_lessons %}
+            <div
+              class="lesson-catalog pack-lessons{% if not loop.first %} hidden{% endif %}"
+              data-pack="{{ pack_group.grouper }}"
+              data-pack-name="{{ pack_group.list[0].pack_name }}"
+              data-pack-count="{{ pack_group.list|length }}"
+            >
+              {% for lesson in pack_group.list %}
+                <article class="lesson-row">
+                  <div>
+                    <p class="lesson-row__kicker">Lesson {{ lesson.lesson_id }}</p>
+                    <h3>{{ lesson.lesson_name }}</h3>
+                    <p class="muted">{{ lesson.lesson_file }} · {{ lesson.topic_count }} topics</p>
+                  </div>
+                  <a class="button" href="{{ url_for('lesson_view', pack_folder=lesson.pack_folder, lesson_file=lesson.lesson_file) }}">Open Lesson</a>
+                </article>
+              {% endfor %}
+            </div>
+          {% endfor %}
+        </section>
+
+        <aside class="dashboard-right card compact-card">
+          <div class="section-head">
+            <h2>How to use</h2>
+          </div>
+          <ul class="activity-list">
+            <li>Select a content pack first.</li>
+            <li>Review that pack's lessons in the main panel.</li>
+            <li>Open a lesson to launch slideshow mode.</li>
+            <li>Use this to quickly check all content pack lessons.</li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Content manager powered by NEAt</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+      const packTabs = Array.from(document.querySelectorAll('.pack-tab'));
+      const packLessonPanels = Array.from(document.querySelectorAll('.pack-lessons'));
+      const selectedPackName = document.getElementById('selectedPackName');
+      const selectedPackCount = document.getElementById('selectedPackCount');
+
+      function selectPack(packFolder) {
+        packTabs.forEach((tab) => {
+          const isActive = tab.dataset.pack === packFolder;
+          tab.classList.toggle('pack-tab--active', isActive);
+          tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        packLessonPanels.forEach((panel) => {
+          const isActive = panel.dataset.pack === packFolder;
+          panel.classList.toggle('hidden', !isActive);
+          if (isActive) {
+            if (selectedPackName) {
+              selectedPackName.textContent = panel.dataset.packName || 'Lessons';
+            }
+            if (selectedPackCount) {
+              selectedPackCount.textContent = panel.dataset.packCount || '0';
+            }
+          }
+        });
+      }
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      packTabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          selectPack(tab.dataset.pack);
+        });
+      });
+
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

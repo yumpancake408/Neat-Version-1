@@ -1,0 +1,10 @@
+{
+    "type": "text",
+    "title": "Number Types Warm-Up",
+    "text": "Integers are whole numbers (including negatives), while prime numbers are numbers greater than 1 with exactly two factors.",
+    "images": {
+        "slot1": "",
+        "slot2": "",
+        "slot3": ""
+    }
+}

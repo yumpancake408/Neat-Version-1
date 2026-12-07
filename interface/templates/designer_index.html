@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>Lesson Designer - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Teacher tools</p>
+            <h1>Lesson Designer</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-grid lesson-manager-grid">
+        <section class="dashboard-main lesson-manager-main card compact-card">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="editor-flash-wrap">
+                {% for category, message in messages %}
+                  <div class="editor-flash {% if category == 'error' %}editor-flash--error{% else %}editor-flash--success{% endif %}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <div class="section-head">
+            <h2>Class Lesson Index</h2>
+            <span class="dashboard-count">{{ approved_lessons|length }}</span>
+          </div>
+
+          <form class="designer-class-picker" method="GET" action="{{ url_for('lesson_designer_index') }}">
+            <label for="class_id">Class</label>
+            <select id="class_id" name="class_id" onchange="this.form.submit()">
+              {% for c in classes %}
+                <option value="{{ c.id }}" {% if selected_class and c.id == selected_class.id %}selected{% endif %}>{{ c.name }}</option>
+              {% endfor %}
+            </select>
+          </form>
+
+          <div class="section-head lesson-section-head">
+            <h2>Approved for {{ selected_class.name if selected_class else 'class' }}</h2>
+          </div>
+
+          <div class="lesson-catalog">
+            {% for lesson in approved_lessons %}
+              <article class="lesson-row">
+                <div>
+                  <p class="lesson-row__kicker">{{ lesson.pack_name }}</p>
+                  <h3>{{ lesson.lesson_name }}</h3>
+                  <p class="muted">{{ lesson.lesson_file }} · {{ lesson.topic_count }} topics</p>
+                </div>
+                <div class="lesson-row__actions">
+                  <a class="button" href="{{ url_for('lesson_view', pack_folder=lesson.pack_folder, lesson_file=lesson.lesson_file, class_id=selected_class.id, draft=1) }}">Preview Draft</a>
+                  <a class="button" href="{{ url_for('designer_edit_lesson', class_id=selected_class.id, pack_folder=lesson.pack_folder, lesson_file=lesson.lesson_file) }}">Edit Draft</a>
+                </div>
+              </article>
+            {% else %}
+              <p class="muted">No approved lessons yet for this class.</p>
+            {% endfor %}
+          </div>
+
+          <div class="section-head lesson-section-head">
+            <h2>Approve from Base Packs</h2>
+          </div>
+
+          <div class="lesson-catalog">
+            {% for lesson in base_lessons %}
+              <article class="lesson-row">
+                <div>
+                  <p class="lesson-row__kicker">{{ lesson.pack_name }} | Lesson {{ lesson.lesson_id }}</p>
+                  <h3>{{ lesson.lesson_name }}</h3>
+                  <p class="muted">{{ lesson.lesson_file }} · {{ lesson.topic_count }} topics</p>
+                </div>
+                <form method="POST" action="{{ url_for('designer_approve_base') }}" class="designer-approve-form">
+                  <input type="hidden" name="class_id" value="{{ selected_class.id if selected_class else '' }}">
+                  <input type="hidden" name="pack_folder" value="{{ lesson.pack_folder }}">
+                  <input type="hidden" name="lesson_file" value="{{ lesson.lesson_file }}">
+                  <button type="submit">Approve For Class</button>
+                </form>
+              </article>
+            {% else %}
+              <p class="muted">No base lessons found.</p>
+            {% endfor %}
+          </div>
+        </section>
+
+        <aside class="dashboard-right card compact-card">
+          <div class="section-head">
+            <h2>Publishing Rules</h2>
+          </div>
+          <ul class="activity-list">
+            <li>Students only see approved class copies.</li>
+            <li>Base packs are never shown to students directly.</li>
+            <li>Draft edits stay separate until published.</li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Lesson designer powered by NEAt</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

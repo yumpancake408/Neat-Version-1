@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L3T2",
+    "text":  "The Dawes Plan reorganized reparations payments and secured a $200 million loan from the US, helping to kickstart German industrial recovery.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What was a key feature of the Dawes Plan of 1924?",
+                          "acceptable_answers":  [
+                                                     "C",
+                                                     "USA agreed to lend money to Germany to aid economic recovery"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Germany gained back all territory lost in 1919"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Germany was forgiven all reparations debts"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "USA agreed to lend money to Germany to aid economic recovery"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Germany joined the League of Nations immediately"
+                                          }
+                                      ]
+                      }
+                  ]
+}

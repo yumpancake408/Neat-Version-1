@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Coastal Management",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l12.md",
+                      "2":  "L12T1.quiz",
+                      "3":  "L12T2.quiz"
+                  }
+}

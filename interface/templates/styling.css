@@ -1,0 +1,1704 @@
+/* Shared Remi template styling extracted from school_picker and school_login. 
+Unfortunately It took me until october to realise how to comment in CSS & HTML whoops!
+Some comments are missing as this file is too huge. From October 2026, I began transitioning to in html CSS.
+I understand it's not the most 'professional' appearing, but using the same CSS file is bogging down my dev speed
+and for my own time optimisation it's safer for me to use inline CSS via <style></style>.*/
+:root {
+	--page-bg: rgb(232, 242, 255);
+	--surface: rgb(255, 255, 255);
+	--surface-muted: rgb(246, 250, 255);
+	--border-soft: rgb(213, 228, 248);
+	--brand: #55c8be;
+	--brand-dark: rgb(23, 108, 103);
+	--brand-soft: rgba(85, 200, 190, 0.14);
+	--accent: rgb(212, 168, 52);
+	--accent-dark: rgb(171, 125, 26);
+	--accent-soft: rgba(212, 168, 52, 0.16);
+	--text: rgb(20, 31, 49);
+	--text-muted: rgb(74, 88, 112);
+	--danger-bg: rgb(255, 240, 240);
+	--danger-border: rgb(220, 53, 69);
+	--danger-text: rgb(184, 25, 46);
+	--shadow: 0 18px 40px rgba(21, 46, 86, 0.12);
+	--shadow-hover: 0 22px 50px rgba(21, 46, 86, 0.18);
+	--radius-xl: 40px;
+	--radius-lg: 24px;
+	--radius-md: 16px;
+	--radius-sm: 12px;
+}
+
+html {
+	font-family: system-ui, Arial, sans-serif;
+	background:
+		radial-gradient(circle at top, rgba(212, 168, 52, 0.12), transparent 34%),
+		radial-gradient(circle at bottom right, rgba(85, 200, 190, 0.12), transparent 28%),
+		linear-gradient(180deg, rgb(246, 250, 255), var(--page-bg));
+	min-height: 100%;
+	color: var(--text);
+} /*Main body, gradient flow to add a nice cross platform polished affect. 
+I love this and learned it in year 10!*/
+
+body { /*Viewport scaling to avoid the webpage body shrinking and causing content to glitch (keeping up user experience)*/
+	margin: 0;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 40px 20px;
+	gap: 20px;
+}
+
+img.logo {
+	width: 200px;
+	max-width: 100%;
+	margin-bottom: 24px;
+	filter: drop-shadow(0 8px 18px rgba(21, 46, 86, 0.14));
+	transition: transform 180ms ease, filter 180ms ease;
+}
+
+img.logo:hover { /*Hover commands to make sure the interface communicates and responds to your input.*/
+	transform: translateY(-2px) scale(1.02);
+	filter: drop-shadow(0 12px 24px rgba(21, 46, 86, 0.22));
+}
+
+.body_div {
+	width: min(100%, 720px);
+	font-family: system-ui, Arial, sans-serif;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-xl);
+	padding: 28px;
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), var(--surface));
+	box-shadow: var(--shadow);
+	position: relative;
+	overflow: hidden;
+}
+
+.body_div::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: linear-gradient(135deg, rgba(85, 200, 190, 0.08), transparent 45%);
+	pointer-events: none;
+}
+
+.body_div > * {
+	position: relative;
+	z-index: 1;
+}
+
+.picker,
+select, /*Thus meaning all elemets are styled together to keep interface consistency.*/
+input[type="text"],
+input[type="username"],
+input[type="password"],
+input[type="email"] {
+	width: min(100%, 320px);
+	font-size: 16px;
+	padding: 12px 14px;
+	border-radius: var(--radius-sm);
+	border: 1px solid rgba(85, 200, 190, 0.18);
+	background: var(--surface);
+	color: var(--text);
+	box-sizing: border-box;
+	transition:
+		border-color 180ms ease,
+		box-shadow 180ms ease,
+		transform 180ms ease, /*Animating so the interface stays responsive.*/
+		background-color 180ms ease;
+}
+
+.picker,
+select {
+	text-align: center;
+}
+
+input {
+	text-align: center;
+}
+
+.picker:hover,
+select:hover,
+input:hover {
+	border-color: rgba(85, 200, 190, 0.38);
+	transform: translateY(-1px);
+}
+
+.picker:focus,
+select:focus,
+input:focus, /*Keeps the software interactable.*/
+button:focus {
+	outline: none;
+	border-color: rgba(212, 168, 52, 0.75);
+	box-shadow: 0 0 0 4px rgba(212, 168, 52, 0.16);
+}
+
+form {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 12px;
+	margin-top: 8px;
+}
+
+form input[type="submit"],
+button,
+a.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: 12px 18px;
+	border: 0;
+	border-radius: 999px;
+	background: linear-gradient(180deg, var(--brand), var(--brand-dark));
+	color: white;
+	font-weight: 700;
+	text-decoration: none;
+	cursor: pointer;
+	box-shadow: 0 12px 24px rgba(85, 200, 190, 0.22);
+	transition:
+		transform 180ms ease,
+		box-shadow 180ms ease,
+		filter 180ms ease;
+}
+
+form input[type="submit"]:hover,
+button:hover,
+a.button:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 16px 28px rgba(85, 200, 190, 0.28);
+	filter: brightness(1.03);
+}
+
+form input[type="submit"]:active,
+button:active,
+a.button:active {
+	transform: translateY(0);
+}
+
+.error_div {
+	width: min(100%, 560px);
+	background-color: var(--danger-bg);
+	border: 2px solid var(--danger-border);
+	border-radius: var(--radius-sm);         /*Make sure errors stand out from the software*/
+	padding: 12px 16px;
+	margin-bottom: 16px;
+	color: var(--danger-text);
+	font-size: 14px;
+	font-weight: 600;
+	text-align: center;
+	box-shadow: 0 10px 20px rgba(85, 200, 190, 0.08);
+}
+
+h1,
+h2,
+h3 {
+	font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+	margin-top: 0;
+	margin-bottom: 0.5rem;
+	line-height: 1.1;
+}
+
+h1 {
+	font-size: clamp(2rem, 4vw, 3rem);
+}
+
+h2 {
+	color: var(--brand);
+}
+
+p {
+	margin: 0 0 12px;
+	color: var(--text-muted);
+	line-height: 1.6;
+}
+
+.footer {
+	width: min(100%, 720px);
+	background: linear-gradient(180deg, var(--brand), var(--brand-dark));
+	padding: 14px 18px;
+	margin: 5px;
+	margin-top: 20px;
+	border-radius: var(--radius-xl);
+	font-family: Tahoma, Arial, sans-serif;
+	font-size: 0.85em;
+	color: white;
+	position: relative;
+	min-height: 4em;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+	box-shadow: var(--shadow);
+	overflow: hidden;
+	transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.footer:hover {
+	transform: translateY(-2px);
+	box-shadow: var(--shadow-hover);
+}
+
+.footer p {
+	margin: 0;
+	color: inherit;
+}
+
+.card {
+	background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), var(--surface-muted));
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow);
+	padding: 20px;
+	transition:
+		transform 180ms ease,
+		box-shadow 180ms ease,
+		border-color 180ms ease;
+}
+
+.card:hover,
+.hover-card:hover,
+.image-card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--shadow-hover);
+	border-color: rgba(212, 168, 52, 0.28);
+}
+
+.ribbon-header {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 20px;
+	padding: 16px 22px;
+	border-radius: 22px;
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.98), rgba(23, 108, 103, 0.98));
+	color: white;
+	box-shadow: 0 14px 32px rgba(85, 200, 190, 0.24);
+}
+
+.ribbon-header > * {
+	min-width: 0;
+}
+
+.ribbon-header .left,
+.ribbon-header .right,
+.ribbon-header .place {
+	text-align: center;
+	justify-self: center;
+}
+
+.ribbon-header .center,
+.ribbon-header .title,
+.ribbon-header .places {
+	justify-self: center;
+	text-align: center;
+}
+
+.ribbon-title,
+.ribbon-header h1,
+.ribbon-header h2,
+.ribbon-header h3 {
+	color: inherit;
+	margin: 0;
+}
+
+.ribbon-header .places,
+.centered-places {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: center;
+	align-items: center;
+	gap: 10px;
+	text-align: center;
+}
+
+.place-chip {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 8px 14px;
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.12);
+	border: 1px solid rgba(255, 255, 255, 0.18);
+	color: white;
+	text-align: center;
+	transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.place-chip:hover {
+	transform: translateY(-2px) scale(1.02);
+	background: rgba(255, 255, 255, 0.18);
+}
+
+/*Programming in cards for the lesson software.*/
+
+.image-cards,
+.image-card-grid,
+.cards-grid {
+	width: 100%;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+	gap: 18px;
+}
+
+.image-card {
+	background: var(--surface);
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	box-shadow: var(--shadow);
+	transition:
+		transform 180ms ease,
+		box-shadow 180ms ease,
+		border-color 180ms ease;
+}
+
+.image-card__media {
+	width: 100%;
+	aspect-ratio: 16 / 10;
+	object-fit: cover;
+	display: block;
+	background: linear-gradient(135deg, rgba(85, 200, 190, 0.08), rgba(212, 168, 52, 0.05));
+}
+
+.image-card__body {
+	padding: 16px 18px 18px;
+	text-align: left;
+}
+
+.image-card__title {
+	margin: 0 0 6px;
+	color: var(--text);
+	font-size: 1.05rem;
+}
+
+.image-card__text {
+	margin: 0;
+	color: var(--text-muted);
+}
+
+.hidden {
+	display: none !important;
+}
+
+/*Adaptive styling using @media*/
+
+@media (max-width: 640px) {
+	body {
+		padding: 22px 14px;
+	}
+
+	.body_div,
+	.footer {
+		width: 100%;
+		border-radius: 28px;
+	}
+
+	.body_div {
+		padding: 22px 18px;
+	}
+
+	.ribbon-header {
+		grid-template-columns: 1fr;
+		text-align: center;
+		padding: 14px 16px;
+	}
+
+	.image-cards,
+	.image-card-grid,
+	.cards-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* Staff dashboard layout*/
+.staff-dashboard {
+	width: min(1380px, calc(100vw - 32px));
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+	padding: 0;
+	margin-top: 0;
+}
+
+.dashboard-shell {
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/*Settings Layout (Accessiblity)*/
+.settings-layout {
+	width: min(100%, 980px);
+	display: grid;
+	grid-template-columns: minmax(0, 1.4fr) minmax(260px, 0.8fr);
+	gap: 16px;
+	margin: 0 auto;
+}
+
+.settings-form {
+	align-items: stretch;
+}
+
+.settings-form > label:not(.settings-toggle) {
+	font-weight: 700;
+}
+
+.settings-form input[type="color"] {
+	width: 100%;
+	height: 52px;
+	padding: 4px;
+	border: 1px solid var(--border-soft);
+	border-radius: var(--radius-sm);
+	background: var(--surface);
+	cursor: pointer;
+}
+
+.settings-toggle {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 44px;
+	font-weight: 700;
+}
+
+.settings-toggle input {
+	width: 20px;
+	height: 20px;
+	accent-color: var(--brand);
+}
+
+
+/*Dashboard elements.*/
+body.dashboard-page {
+	padding: 0 16px 20px;
+	align-items: stretch;
+	gap: 16px;
+	background:        /*To make sure no styling is dropped when loading on some browsers.... (I'm talking about you opera one.... whyyyyy....)*/
+		radial-gradient(circle at top left, rgba(255, 255, 255, 0.72), transparent 34%),
+		radial-gradient(circle at top right, rgba(212, 168, 52, 0.1), transparent 24%),
+		linear-gradient(180deg, #f7fbff 0%, #e8f7f6 45%, #d7efed 100%);
+}
+
+body.dashboard-page .dashboard-shell {
+	margin: 0;
+	padding: 0;
+}
+
+.dashboard-topbar {
+	position: sticky;
+	top: 0;
+	z-index: 20;
+	width: 100%;
+	max-width: 100%;
+	margin: 0;
+	box-sizing: border-box;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 20px;
+	background: rgba(255, 255, 255, 0.96);
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	border-bottom-left-radius: 22px;
+	border-bottom-right-radius: 22px;
+	box-shadow: 0 10px 30px rgba(21, 46, 86, 0.08);
+	backdrop-filter: blur(12px);
+	transition:
+		border-radius 220ms ease,
+		box-shadow 220ms ease,
+		transform 220ms ease,
+		border-color 220ms ease;
+}
+
+body.dashboard-page .dashboard-topbar {
+	margin-top: 10px;
+}
+
+.dashboard-topbar.is-at-top {
+	border-radius: 22px;
+	border-top: 1px solid rgba(212, 168, 52, 0.18);
+}
+			/*Above, Below -- Are both definitions for animation, this took me so long for literally no reason.
+			This is part of keeping the page header animated properly and make the floating header transition from attached to floating.
+			I personally hate when a floating header follows and you can see elements behind it but cant click on them because technically
+			the header is above it (even when theres a big space)*/
+.dashboard-topbar.is-scrolled {
+	border-radius: 22px;
+	border-top-left-radius: 0px;
+	border-top-right-radius: 0px;
+}
+
+.dashboard-brand {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	min-width: 0;
+}
+
+.dashboard-brand__logo {
+	width: 84px;
+	height: auto;
+	margin: 0;
+	filter: none;
+}
+
+.dashboard-kicker {
+	margin: 0 0 4px;
+	font-size: 0.78rem;
+	text-transform: uppercase;
+	letter-spacing: 0.12em;
+	color: var(--accent-dark);
+}
+
+.dashboard-topbar h1 {
+	margin: 0;
+	font-size: clamp(1.4rem, 2.4vw, 2rem);
+	color: var(--text);
+}
+
+.dashboard-topbar__actions {
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+.dashboard-school {
+	font-weight: 700;
+	color: var(--brand-dark);
+}
+
+.dashboard-logout {
+	padding-inline: 16px;
+}
+
+.dashboard-grid {
+	width: 100%;
+	display: grid;
+	grid-template-columns: 260px minmax(0, 1fr) 280px;
+	gap: 16px;
+	align-items: start;
+}
+
+.compact-card {
+	padding: 16px;
+}
+
+.section-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.section-head h2,
+.section-head h3 {
+	margin: 0;
+}
+
+.dashboard-count,
+.post-pill {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: linear-gradient(180deg, rgba(212, 168, 52, 0.18), rgba(212, 168, 52, 0.1));
+	color: var(--accent-dark);
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.dashboard-sidebar .class-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.class-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 10px 12px;
+	border-radius: 14px;
+	color: var(--text);
+	text-decoration: none;
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.06), transparent);
+	transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.class-link:hover {
+	background: linear-gradient(180deg, var(--brand-soft), rgba(212, 168, 52, 0.08));
+	transform: translateY(-1px);
+}
+
+.class-link__name {
+	font-weight: 700;
+}
+
+.dashboard-main {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.dashboard-summary {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.summary-card {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	padding: 14px 16px;
+	min-height: 96px;
+}
+
+.summary-label {
+	font-size: 0.82rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	color: var(--accent-dark);
+}
+
+.summary-card strong {
+	font-size: 1.8rem;
+	color: var(--text);
+}
+
+.compact-list {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.posts-manager .post-item {
+	padding: 12px 0;
+	border-bottom: 1px solid rgba(85, 200, 190, 0.08);
+}
+
+.posts-manager .post-item:last-child {
+	border-bottom: 0;
+	padding-bottom: 0;
+}
+
+.post-item__head,
+.assignment-card__top {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.post-pills {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 6px;
+}
+
+.post-title {
+	margin: 0;
+	font-size: 1.02rem;
+}
+
+.post-meta {
+	margin: 4px 0 8px;
+	font-size: 0.88rem;
+}
+
+.post-meta-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin: 0 0 10px;
+}
+
+.post-pill--type {
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.18), rgba(85, 200, 190, 0.1));
+	color: var(--brand-dark);
+}
+
+.post-pill--assignment {
+	background: linear-gradient(180deg, rgba(212, 168, 52, 0.24), rgba(212, 168, 52, 0.12)); 
+ /*Defining element colour coding. 
+ Scientifically colour coding catagories over long use lets the brain work efficiently. 
+ e.g. Students easily able to check if there's homework or just bulletin posts.*/
+	color: var(--accent-dark);
+}
+
+.post-pill--due {
+	background: linear-gradient(180deg, rgba(21, 46, 86, 0.12), rgba(21, 46, 86, 0.06));
+	color: var(--text);
+}
+
+.post-body {
+	margin: 0;
+}
+
+.post-actions {
+	display: flex;
+	gap: 14px;
+	margin-top: 8px;
+}
+
+.post-actions .link {
+	color: var(--brand);
+	text-decoration: none;
+	font-weight: 700;
+}
+
+.post-actions .link.danger {
+	color: var(--danger-text);
+}
+
+.assignments-grid {
+	margin-top: 2px;
+}
+
+.assignment-card__body {
+	padding: 12px 14px 14px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.assignment-card {
+	overflow: visible;
+	height: 100%;
+}
+
+.assignment-meta {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.dashboard-right {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+/*Footer Styling.*/
+.dashboard-footer {
+	margin-top: 2px;
+	padding: 0;
+	background: transparent;
+	box-shadow: none;
+	min-height: auto;
+	transition: none;
+}
+
+.dashboard-footer:hover {
+	transform: none;
+	box-shadow: none;
+}
+
+.dashboard-footer__inner {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px 18px;
+	border-radius: 22px;
+	background: rgba(255, 255, 255, 0.92);
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	box-shadow: 0 10px 30px rgba(21, 46, 86, 0.08);
+}
+
+.dashboard-footer__inner p {
+	margin: 0;
+	color: var(--text-muted);
+	line-height: 1.4;
+	text-align: right;
+}
+
+.dashboard-footer__inner strong {
+	display: block;
+	color: var(--text);
+	margin-bottom: 2px;
+}
+
+.dashboard-footer__host {
+	white-space: nowrap;
+}
+/*Post Styling.*/
+.post-view-layout {
+	grid-template-columns: minmax(0, 1fr); /*divides availible width evenly, keeping grid track flexible.*/
+}
+
+.post-view-main {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.post-view-content {
+	min-height: 180px;
+	white-space: normal;
+}
+
+.post-view-classes {
+	justify-content: flex-start;
+}
+
+.post-view-files {
+	padding-top: 6px;
+}
+
+.attachment-list--view li {
+	align-items: flex-start;
+}
+
+.quick-actions {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 10px;
+}
+
+.quick-action {
+	display: block;
+	padding: 12px 14px;
+	border-radius: 14px;
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.06), transparent);
+	color: var(--text);
+	text-decoration: none;
+	font-weight: 600;
+	transition: transform 180ms ease, background-color 180ms ease;
+}
+
+.quick-action:hover {
+	background: linear-gradient(180deg, var(--brand-soft), rgba(212, 168, 52, 0.08));
+	transform: translateY(-1px);
+}
+
+.activity-panel h3 {
+	margin-bottom: 10px;
+}
+
+.activity-list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.muted {
+	color: var(--text-muted);
+	font-size: 0.95rem;
+}
+
+.link {
+	color: var(--brand);
+	text-decoration: none;
+}
+
+.link:hover {
+	text-decoration: underline;
+	text-decoration-color: var(--accent);
+}
+
+
+/*Another instance of flexible styling OMG...... It's all i do............. eeeeeeeeeeee.*/
+@media (max-width: 1100px) {
+	.staff-dashboard {
+		width: min(100%, calc(100vw - 20px));
+	}
+
+	.dashboard-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.dashboard-summary {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+/*another*/
+@media (max-width: 760px) {
+	body.dashboard-page {
+		padding: 0 10px 16px;
+	}
+
+	.dashboard-topbar {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+	.dashboard-brand,
+	.dashboard-topbar__actions {
+		justify-content: space-between;
+	}
+
+	.dashboard-summary {
+		grid-template-columns: 1fr;
+	}
+
+	.post-item__head,
+	.assignment-card__top,
+	.assignment-meta,
+	.section-head {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.dashboard-topbar__actions {
+		justify-content: space-between;
+	}
+
+	.dashboard-footer__inner {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.dashboard-footer__inner p {
+		text-align: left;
+	}
+}
+
+/* Lesson manager and lesson player */
+.lesson-manager-grid {
+	grid-template-columns: minmax(0, 1fr) 280px;
+}
+
+.lesson-manager-main {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.pack-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px;
+}
+
+.pack-tab {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 14px;
+	border-radius: 999px;
+	border: 1px solid rgba(85, 200, 190, 0.22);
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.08), rgba(255, 255, 255, 0.94));
+	color: var(--text);
+	font-weight: 700;
+	cursor: pointer;
+	transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease;
+}
+
+.pack-tab:hover {
+	transform: translateY(-1px);
+	box-shadow: 0 8px 16px rgba(21, 46, 86, 0.12);
+	border-color: rgba(212, 168, 52, 0.36);
+}
+
+.pack-tab--active {
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.22), rgba(85, 200, 190, 0.1));
+	border-color: rgba(85, 200, 190, 0.52);
+	box-shadow: 0 10px 20px rgba(85, 200, 190, 0.18);
+}
+
+.pack-tab__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 26px;
+	height: 26px;
+	padding: 0 8px;
+	border-radius: 999px;
+	background: rgba(21, 46, 86, 0.12);
+	color: var(--text);
+	font-size: 0.8rem;
+}
+/*I personally think this was the worst experience of my coding project. 
+The lesson styling was MEAN, to get right. I was being a bit of a perfectionist, 
+I spent so long.......*/
+.lesson-section-head {
+	margin-top: 4px;
+}
+
+.designer-class-picker {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.designer-class-picker label {
+	font-weight: 700;
+	color: var(--text);
+}
+
+.designer-class-picker select {
+	width: min(100%, 320px);
+}
+
+.lesson-row__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+.designer-approve-form,
+.designer-publish-form {
+	margin: 0;
+	width: auto;
+	display: block;
+}
+
+.lesson-catalog {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.lesson-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 14px;
+	border-radius: 14px;
+	border: 1px solid rgba(85, 200, 190, 0.18);
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.07), rgba(255, 255, 255, 0.94));
+}
+
+.lesson-row h3 {
+	margin: 0 0 4px;
+}
+
+.lesson-row__kicker {
+	margin: 0 0 6px;
+	font-size: 0.78rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--accent-dark);
+}
+
+.button-muted {
+	background: linear-gradient(180deg, rgba(21, 46, 86, 0.2), rgba(21, 46, 86, 0.1));
+	box-shadow: none;
+	cursor: default;
+	pointer-events: none;
+}
+
+.lesson-view-page .staff-dashboard {
+	width: min(1200px, calc(100vw - 32px));
+}
+
+.lesson-player-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.lesson-progress {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.lesson-progress__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+.lesson-progress__head h2 {
+	margin: 0;
+	color: var(--text);
+}
+
+.progress-track {
+	height: 10px;
+	border-radius: 999px;
+	background: rgba(21, 46, 86, 0.12);
+	overflow: hidden;
+}
+
+.progress-fill {
+	height: 100%;
+	width: 0;
+	background: linear-gradient(90deg, var(--brand), var(--accent));
+	transition: width 220ms ease;
+}
+
+.lesson-stage {
+	min-height: 520px;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: 20px;
+	background: linear-gradient(160deg, rgba(21, 46, 86, 0.06), rgba(255, 255, 255, 0.98));
+	border: 1px solid rgba(21, 46, 86, 0.14);
+	border-radius: 22px;
+	box-shadow: 0 24px 44px rgba(21, 46, 86, 0.14);
+	position: relative;
+	overflow: hidden;
+}
+
+.lesson-stage::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	background: radial-gradient(circle at top right, rgba(212, 168, 52, 0.16), transparent 36%);
+}
+
+.lesson-slide-card {
+	position: relative;
+	z-index: 1;
+	padding: 24px;
+	border-radius: 18px;
+	background: rgba(255, 255, 255, 0.92);
+	border: 1px solid rgba(85, 200, 190, 0.2);
+	min-height: 360px;
+}
+
+.lesson-slide-card h2 {
+	margin-bottom: 8px;
+	color: var(--text);
+}
+
+.lesson-slide-body {
+	margin-top: 14px;
+	line-height: 1.7;
+	white-space: pre-wrap;
+	color: var(--text);
+}
+
+.lesson-chip {
+	display: inline-flex;
+	padding: 6px 10px;
+	border-radius: 999px;
+	background: var(--accent-soft);
+	color: var(--accent-dark);
+	font-weight: 700;
+	text-transform: uppercase;
+	font-size: 0.75rem;
+	letter-spacing: 0.08em;
+}
+
+.lesson-controls {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 0 4px;
+}
+
+.lesson-controls button {
+	min-width: 140px;
+}
+
+.lesson-quiz-list {
+	margin: 8px 0 0 20px;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.lesson-question-row {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 0;
+	border-bottom: 1px solid rgba(85, 200, 190, 0.12);
+}
+
+.lesson-question-row:last-child {
+	border-bottom: 0;
+}
+
+.lesson-question-label {
+	color: var(--text);
+	line-height: 1.5;
+}
+
+.lesson-answer-row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 10px;
+	align-items: center;
+}
+
+.lesson-answer-input {
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid rgba(85, 200, 190, 0.2);
+	border-radius: 10px;
+	padding: 10px 12px;
+	font-size: 0.95rem;
+	background: #fff;
+	color: var(--text);
+}
+
+.lesson-answer-input:focus {
+	outline: none;
+	border-color: rgba(212, 168, 52, 0.75);
+	box-shadow: 0 0 0 4px rgba(212, 168, 52, 0.16);
+}
+
+.lesson-answer-key {
+	display: inline-flex;
+	align-items: center;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(85, 200, 190, 0.12);
+	color: var(--brand-dark);
+	font-size: 0.84rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.lesson-question-result {
+	margin: 0;
+	font-size: 0.9rem;
+}
+
+.lesson-correct {
+	color: #157347;
+	font-weight: 700;
+}
+
+.lesson-incorrect {
+	color: var(--danger-text);
+	font-weight: 700;
+}
+
+.lesson-embed-wrap {
+	margin: 12px 0;
+	border-radius: 14px;
+	overflow: hidden;
+	border: 1px solid rgba(85, 200, 190, 0.22);
+	box-shadow: 0 14px 26px rgba(21, 46, 86, 0.12);
+	background: #fff;
+}
+
+.lesson-embed {
+	display: block;
+	width: 100%;
+	height: min(62vh, 560px);
+	border: 0;
+	background: #fff;
+}
+
+.lesson-image-slots {
+	margin-top: 12px;
+	padding-left: 18px;
+}
+/*FLexibilityyyy*/
+@media (max-width: 1000px) {
+	.lesson-manager-grid {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 760px) {
+	.lesson-row,
+	.lesson-progress__head {
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.pack-tabs {
+		flex-direction: column;
+	}
+
+	.pack-tab {
+		justify-content: space-between;
+		width: 100%;
+	}
+
+	.lesson-row__actions,
+	.designer-class-picker {
+		width: 100%;
+		flex-direction: column;
+		align-items: flex-start;
+	}
+
+	.lesson-stage {
+		min-height: 440px;
+	}
+
+	.lesson-slide-card {
+		min-height: 300px;
+		padding: 18px;
+	}
+
+	.lesson-controls {
+		width: 100%;
+	}
+
+	.lesson-controls button {
+		width: 100%;
+	}
+
+	.lesson-answer-row {
+		grid-template-columns: 1fr;
+	}
+
+	.lesson-answer-key {
+		white-space: normal;
+	}
+
+	.lesson-embed {
+		height: min(50vh, 360px);
+	}
+}
+
+/* Post editor 😭*/
+.editor-layout {
+	width: 100%;
+	display: grid;
+	grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+	gap: 16px;
+	align-items: start;
+}
+
+.post-editor-form {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.editor-field {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.editor-field label {
+	font-weight: 700;
+	color: var(--text);
+}
+
+.editor-markdown-input {
+	width: 100%;
+	box-sizing: border-box;
+	border: 1px solid rgba(85, 200, 190, 0.18);
+	border-radius: var(--radius-md);
+	padding: 12px;
+	font-size: 0.98rem;
+	font-family: Consolas, "Courier New", monospace;
+	color: var(--text);
+	background: var(--surface);
+	line-height: 1.45;
+	resize: vertical;
+	min-height: 220px;
+}
+
+.editor-markdown-input:focus {
+	outline: none;
+	border-color: rgba(212, 168, 52, 0.75);
+	box-shadow: 0 0 0 4px rgba(212, 168, 52, 0.16);
+}
+
+.editor-grid-two {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.editor-panel {
+	padding: 14px;
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	border-radius: var(--radius-md);
+	background: linear-gradient(180deg, rgba(85, 200, 190, 0.04), transparent);
+}
+
+.editor-panel h2 {
+	margin: 0 0 10px;
+	font-size: 1.05rem;
+	color: var(--text);
+}
+
+.scope-radio {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 8px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.assignment-toggle {
+	margin-bottom: 10px;
+}
+
+.due-date-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 14px;
+}
+
+.due-date-wrap.is-disabled {
+	opacity: 0.55;
+}
+
+.due-date-wrap label {
+	font-weight: 700;
+	color: var(--text);
+}
+
+.due-date-wrap input[type="date"] {
+	width: min(100%, 260px);
+	text-align: left;
+}
+
+.class-checkboxes {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-top: 8px;
+	max-height: 180px;
+	overflow: auto;
+	padding-right: 4px;
+}
+
+.class-checkboxes.is-disabled {
+	opacity: 0.56;
+	pointer-events: none;
+}
+
+.class-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.7);
+	border: 1px solid rgba(85, 200, 190, 0.12);
+}
+
+.attachment-list {
+	list-style: none;
+	margin: 8px 0 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.attachment-list li {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 8px 10px;
+	border: 1px solid rgba(85, 200, 190, 0.12);
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.8);
+}
+
+.editor-actions {
+	display: flex;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-top: 4px;
+}
+
+.markdown-preview {
+	min-height: 380px;
+	padding: 14px;
+	border: 1px solid rgba(85, 200, 190, 0.14);
+	border-radius: var(--radius-md);
+	background: rgba(255, 255, 255, 0.86);
+	overflow-wrap: anywhere;
+}
+
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4,
+.markdown-preview h5,
+.markdown-preview h6 {
+	margin-top: 1rem;
+	margin-bottom: 0.5rem;
+	color: var(--text);
+}
+
+.markdown-preview p,
+.markdown-preview li,
+.markdown-preview code,
+.markdown-preview blockquote {
+	color: var(--text);
+	line-height: 1.55;
+}
+
+.markdown-preview pre {
+	padding: 10px;
+	border-radius: 10px;
+	background: rgba(21, 46, 86, 0.06);
+	overflow-x: auto;
+}
+
+.markdown-preview code {
+	font-family: Consolas, "Courier New", monospace;
+	font-size: 0.92rem;
+	background: rgba(21, 46, 86, 0.08);
+	padding: 2px 5px;
+	border-radius: 5px;
+}
+
+.editor-flash-wrap {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	margin-bottom: 12px;
+}
+
+.editor-flash {
+	padding: 10px 12px;
+	border-radius: 10px;
+	font-weight: 700;
+	border: 1px solid transparent;
+}
+
+.editor-flash--error {
+	background: var(--danger-bg);
+	border-color: var(--danger-border);
+	color: var(--danger-text);
+}
+
+.editor-flash--success {
+	background: rgba(85, 200, 190, 0.14);
+	border-color: rgba(23, 108, 103, 0.24);
+	color: var(--brand-dark);
+}
+
+.editor-subtitle {
+	margin: 12px 0 8px;
+	font-size: 0.95rem;
+	color: var(--text);
+}
+
+/*Aaaaaa*/
+@media (max-width: 980px) {
+	.editor-layout {
+		grid-template-columns: 1fr;
+	}
+
+	.editor-grid-two {
+		grid-template-columns: 1fr;
+	}
+
+	.markdown-preview {
+		min-height: 240px;
+	}
+}
+
+/* Class management */
+.class-management-grid {
+	grid-template-columns: 280px minmax(0, 1fr) 260px;
+}
+
+.class-sidebar .class-list {
+	max-height: 520px;
+	overflow: auto;
+	padding-right: 4px;
+}
+
+.class-link.class-link--active {
+	background: linear-gradient(180deg, var(--brand-soft), rgba(212, 168, 52, 0.1));
+	border: 1px solid rgba(212, 168, 52, 0.32);
+}
+
+.class-create-form {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: flex-start;
+	gap: 10px;
+	margin: 0;
+}
+
+.class-create-form input[type="text"] {
+	width: min(100%, 420px);
+	text-align: left;
+}
+
+.class-members-form {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+
+.class-search-label {
+	font-weight: 700;
+	color: var(--text);
+}
+
+#studentSearch {
+	width: min(100%, 520px);
+	text-align: left;
+}
+
+.student-checkboxes {
+	border: 1px solid rgba(85, 200, 190, 0.16);
+	border-radius: var(--radius-md);
+	padding: 10px;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px;
+	max-height: 420px;
+	overflow: auto;
+	background: rgba(255, 255, 255, 0.8);
+}
+
+.student-checkbox {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 10px;
+	border: 1px solid rgba(85, 200, 190, 0.12);
+	border-radius: 10px;
+	background: rgba(255, 255, 255, 0.95);
+}
+/*Okay this file is too big.....😭*/
+@media (max-width: 1200px) {
+	.class-management-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.student-checkboxes {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media (max-width: 760px) {
+	.class-create-form {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}

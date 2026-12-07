@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>{{ 'Edit Post' if is_edit else 'New Post' }} - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Post Editor</p>
+            <h1>{{ 'Edit Post' if is_edit else 'Create New Post' }}</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="editor-layout">
+        <section class="card compact-card">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="editor-flash-wrap">
+                {% for category, message in messages %}
+                  <div class="editor-flash {% if category == 'error' %}editor-flash--error{% else %}editor-flash--success{% endif %}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <form class="post-editor-form" action="{{ url_for('save_post') }}" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="post_id" value="{{ post_id }}">
+
+            <div class="editor-field">
+              <label for="title">Post title</label>
+              <input
+                id="title"
+                name="title"
+                type="text"
+                required
+                maxlength="120"
+                placeholder="e.g. Homework for Friday"
+                value="{{ title }}"
+              >
+            </div>
+
+            <div class="editor-field editor-field--full">
+              <label for="content">Post content (Markdown supported)</label>
+              <textarea
+                id="content"
+                name="content"
+                class="editor-markdown-input"
+                required
+                rows="14"
+                placeholder="# Lesson task&#10;&#10;Use Markdown here, for example:&#10;- **Bold** headings&#10;- Bullet points&#10;- [Links](https://example.com)"
+              >{{ post_content }}</textarea>
+            </div>
+
+            <div class="editor-grid-two">
+              <section class="editor-panel">
+                <h2>Target classes</h2>
+
+                <label class="scope-radio">
+                  <input
+                    type="radio"
+                    name="post_scope"
+                    value="all"
+                    {% if not Classes_Selected %}checked{% endif %}
+                  >
+                  Send to all classes
+                </label>
+
+                <label class="scope-radio">
+                  <input
+                    type="radio"
+                    name="post_scope"
+                    value="classes"
+                    {% if Classes_Selected %}checked{% endif %}
+                  >
+                  Send to selected classes
+                </label>
+
+                <div id="classCheckboxes" class="class-checkboxes {% if not Classes_Selected %}is-disabled{% endif %}">
+                  {% for class_name in Classes_Availible %}
+                    <label class="class-checkbox">
+                      <input
+                        type="checkbox"
+                        name="classes"
+                        value="{{ class_name }}"
+                        {% if class_name in Classes_Selected %}checked{% endif %}
+                      >
+                      <span>{{ class_name }}</span>
+                    </label>
+                  {% else %}
+                    <p class="muted">No classes found for your account.</p>
+                  {% endfor %}
+                </div>
+              </section>
+
+              <section class="editor-panel">
+                <h2>Post type</h2>
+                <label class="scope-radio assignment-toggle">
+                  <input
+                    id="isAssignment"
+                    type="checkbox"
+                    name="is_assignment"
+                    {% if is_assignment %}checked{% endif %}
+                  >
+                  Mark this as an assignment
+                </label>
+
+                <div id="dueDateWrap" class="due-date-wrap {% if not is_assignment %}is-disabled{% endif %}">
+                  <label for="dueDateInput">Due date</label>
+                  <input
+                    id="dueDateInput"
+                    type="date"
+                    name="due_date"
+                    value="{{ due_date }}"
+                    {% if not is_assignment %}disabled{% endif %}
+                  >
+                </div>
+
+                <h2>Bare-bones assignment links</h2>
+                <p class="muted">Select approved Revision lessons to link to this assignment post.</p>
+                <div id="assignmentLessonPicker" class="assignment-lesson-picker {% if not is_assignment %}is-disabled{% endif %}">
+                  <label for="assignmentClassSelect">Class</label>
+                  <select id="assignmentClassSelect" {% if not is_assignment %}disabled{% endif %}>
+                    <option value="">Select a class</option>
+                    {% for class_option in class_options %}
+                      <option value="{{ class_option.id }}">{{ class_option.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="button" id="loadApprovedLessons" {% if not is_assignment %}disabled{% endif %}>Show approved lessons</button>
+                  <div id="approvedLessonsList" class="class-checkboxes"></div>
+                </div>
+                <input type="hidden" id="assignmentActivitiesInput" name="assignment_activities" value='{{ assignment_activities|tojson }}'>
+
+                <h2>Attachments</h2>
+                <p class="muted">Attach files students may need (worksheets, PDFs, images, etc).</p>
+
+                <input type="file" name="attachments" multiple>
+
+                {% if attachments %}
+                  <h3 class="editor-subtitle">Existing files</h3>
+                  <ul class="attachment-list">
+                    {% for file in attachments %}
+                      <li>
+                        <span>{{ file.original_name }}</span>
+                        <span class="muted">{{ file.size }} bytes</span>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </section>
+            </div>
+
+            <div class="editor-actions">
+              <a class="button" href="{{ url_for('dashboard') }}">Cancel</a>
+              <button type="submit">Save Post</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card compact-card">
+          <div class="section-head">
+            <h2>Markdown Preview</h2>
+            <span class="post-pill">Live</span>
+          </div>
+          <div id="markdownPreview" class="markdown-preview"></div>
+        </section>
+      </main>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+      const markdownInput = document.getElementById('content');
+      const markdownPreview = document.getElementById('markdownPreview');
+      const scopeRadios = document.querySelectorAll('input[name="post_scope"]');
+      const classCheckboxes = document.getElementById('classCheckboxes');
+      const assignmentToggle = document.getElementById('isAssignment');
+      const dueDateInput = document.getElementById('dueDateInput');
+      const dueDateWrap = document.getElementById('dueDateWrap');
+      const assignmentPicker = document.getElementById('assignmentLessonPicker');
+      const assignmentClassSelect = document.getElementById('assignmentClassSelect');
+      const loadApprovedLessonsButton = document.getElementById('loadApprovedLessons');
+      const approvedLessonsList = document.getElementById('approvedLessonsList');
+      const assignmentActivitiesInput = document.getElementById('assignmentActivitiesInput');
+      let assignmentActivities = JSON.parse(assignmentActivitiesInput.value || '[]');
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/\"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderPreview() {
+        const source = markdownInput.value || '';
+        if (window.marked) {
+          markdownPreview.innerHTML = marked.parse(source);
+        } else {
+          markdownPreview.innerHTML = '<pre>' + escapeHtml(source) + '</pre>';
+        }
+      }
+
+      function updateClassSelectionState() {
+        const selectedScope = document.querySelector('input[name="post_scope"]:checked');
+        const useClassSelection = selectedScope && selectedScope.value === 'classes';
+        classCheckboxes.classList.toggle('is-disabled', !useClassSelection);
+
+        const classInputs = classCheckboxes.querySelectorAll('input[type="checkbox"]');
+        classInputs.forEach((checkbox) => {
+          checkbox.disabled = !useClassSelection;
+          if (!useClassSelection) {
+            checkbox.checked = false;
+          }
+        });
+      }
+
+      function updateAssignmentState() {
+        if (!assignmentToggle || !dueDateInput || !dueDateWrap) {
+          return;
+        }
+
+        const enabled = assignmentToggle.checked;
+        dueDateWrap.classList.toggle('is-disabled', !enabled);
+        dueDateInput.disabled = !enabled;
+        assignmentClassSelect.disabled = !enabled;
+        loadApprovedLessonsButton.disabled = !enabled;
+        assignmentPicker.classList.toggle('is-disabled', !enabled);
+        if (!enabled) {
+          dueDateInput.value = '';
+        }
+      }
+
+      function renderSelectedActivities() {
+        approvedLessonsList.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.checked = assignmentActivities.some((item) =>
+            String(item.class_id) === String(checkbox.dataset.classId) && item.lesson_file === checkbox.dataset.lessonFile
+          );
+        });
+        assignmentActivitiesInput.value = JSON.stringify(assignmentActivities);
+      }
+
+      function renderApprovedLessons(lessons) {
+        approvedLessonsList.innerHTML = lessons.length
+          ? lessons.map((lesson) => `
+              <label class="class-checkbox">
+                <input type="checkbox" data-class-id="${lesson.class_id}" data-lesson-file="${escapeHtml(lesson.lesson_file)}">
+                <span>${escapeHtml(lesson.lesson_name)} <small>(${escapeHtml(lesson.pack_name)})</small></span>
+              </label>
+            `).join('')
+          : '<p class="muted">No approved lessons found for this class.</p>';
+        approvedLessonsList.querySelectorAll('input[type="checkbox"]').forEach((checkbox) => {
+          checkbox.addEventListener('change', () => {
+            const lesson = lessons.find((item) => item.lesson_file === checkbox.dataset.lessonFile);
+            if (checkbox.checked) {
+              assignmentActivities.push({
+                class_id: Number(lesson.class_id),
+                pack_folder: lesson.pack_folder,
+                lesson_file: lesson.lesson_file,
+                lesson_name: lesson.lesson_name
+              });
+            } else {
+              assignmentActivities = assignmentActivities.filter((item) =>
+                !(String(item.class_id) === String(checkbox.dataset.classId) && item.lesson_file === checkbox.dataset.lessonFile)
+              );
+            }
+            assignmentActivitiesInput.value = JSON.stringify(assignmentActivities);
+          });
+        });
+        renderSelectedActivities();
+      }
+
+      loadApprovedLessonsButton.addEventListener('click', async () => {
+        if (!assignmentClassSelect.value) {
+          approvedLessonsList.innerHTML = '<p class="muted">Select a class first.</p>';
+          return;
+        }
+        const response = await fetch(`/approved-lessons/${assignmentClassSelect.value}`);
+        if (!response.ok) {
+          approvedLessonsList.innerHTML = '<p class="muted">Approved lessons could not be loaded.</p>';
+          return;
+        }
+        renderApprovedLessons(await response.json());
+      });
+
+      markdownInput.addEventListener('input', renderPreview);
+      scopeRadios.forEach((radio) => {
+        radio.addEventListener('change', updateClassSelectionState);
+      });
+      if (assignmentToggle) {
+        assignmentToggle.addEventListener('change', updateAssignmentState);
+      }
+
+      renderPreview();
+      updateClassSelectionState();
+      updateAssignmentState();
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

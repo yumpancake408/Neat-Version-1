@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L14T1",
+    "text":  "Key knowledge check for river flooding \u0026 management covering core principles and processes.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What is a primary focus when studying river flooding \u0026 management?",
+                          "acceptable_answers":  [
+                                                     "A",
+                                                     "Option A"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Option A"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Option B"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Option C"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Option D"
+                                          }
+                                      ]
+                      }
+                  ]
+}

@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Climate Change",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l5.md",
+                      "2":  "L5T1.quiz",
+                      "3":  "L5T2.quiz"
+                  }
+}

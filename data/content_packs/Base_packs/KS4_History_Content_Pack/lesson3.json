@@ -1,0 +1,10 @@
+﻿{
+    "name":  "The Recovery of the Weimar Republic (1924–1929)",
+    "content_pack":  "KS4 History: Weimar and Nazi Germany, 1918–1939",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l3.md",
+                      "2":  "L3T1.quiz",
+                      "3":  "L3T2.quiz"
+                  }
+}

@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L2T2",
+    "text":  "When Germany failed to pay reparations, French and Belgian troops occupied the Ruhr. The German government paid striking workers by printing excessive paper money, causing hyperinflation.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What was the main cause of the 1923 Hyperinflation crisis in Germany?",
+                          "acceptable_answers":  [
+                                                     "C",
+                                                     "Passive resistance and mass money printing during the French invasion of the Ruhr"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "The Wall Street Crash"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "The assassination of Walther Rathenau"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Passive resistance and mass money printing during the French invasion of the Ruhr"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "High tariffs on international trade"
+                                          }
+                                      ]
+                      }
+                  ]
+}

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>Staff Dashboard - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Staff dashboard</p>
+            <h1>Welcome, {{ username }}</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-grid">
+        <aside class="dashboard-sidebar card compact-card">
+          <div class="section-head">
+            <h2>Your classes</h2>
+            <span class="dashboard-count">{{ classes|length }}</span>
+          </div>
+          <ul class="class-list">
+            {% for c in classes %}
+              <li>
+                <a class="class-link" href="{{ url_for('class_view', class_id=c.id) }}">
+                  <span class="class-link__name">{{ c.name }}</span>
+                  <span class="muted">{{ c.student_count }} students</span>
+                </a>
+              </li>
+            {% else %}
+              <li class="muted">No classes assigned</li>
+            {% endfor %}
+          </ul>
+        </aside>
+
+        <section class="dashboard-main">
+          <section class="dashboard-summary">
+            <article class="summary-card card">
+              <span class="summary-label">Classes</span>
+              <strong>{{ classes|length }}</strong>
+            </article>
+            <article class="summary-card card">
+              <span class="summary-label">Posts</span>
+              <strong>{{ posts|length }}</strong>
+            </article>
+            <article class="summary-card card" >
+              <span class="summary-label">Assignments</span>
+              <strong>{{ assignment_count }}</strong>
+              <a href="{{ url_for('markbook_page')}}" class="button">Click Here To View Markbook</a>
+            </article>
+          </section>
+
+          <section class="posts-manager card compact-card">
+            <div class="section-head">
+              <h2>Posts manager</h2>
+              <a class="button" href="{{ url_for('new_post') }}">New post</a>
+            </div>
+
+            <div class="posts-list compact-list">
+              {% for post in posts %}
+                <article class="post-item">
+                  <div class="post-item__head">
+                    <h3 class="post-title">{{ post.title }}</h3>
+                    <div class="post-pills">
+                      {% for class_name in post.class_names %}
+                        <span class="post-pill">{{ class_name }}</span>
+                      {% endfor %}
+                    </div>
+                  </div>
+                  <p class="post-meta muted">Posted {{ post.created_at }}</p>
+                  <div class="post-meta-tags">
+                    <span class="post-pill post-pill--type {% if post.post_type == 'assignment' %}post-pill--assignment{% endif %}">
+                      {{ 'Assignment' if post.post_type == 'assignment' else 'Post' }}
+                    </span>
+                    {% if post.due_date %}
+                      <span class="post-pill post-pill--due">Due {{ post.due_date }}</span>
+                    {% endif %}
+                  </div>
+                  <p class="post-body">{{ post.excerpt }}</p>
+                  <div class="post-actions">
+                    <a class="link" href="{{ url_for('edit_post', post_id=post.id) }}">Edit</a>
+                    <a class="link danger" href="{{ url_for('delete_post', post_id=post.id) }}">Delete</a>
+                  </div>
+                </article>
+              {% else %}
+                <p class="muted">No posts yet.</p>
+              {% endfor %}
+            </div>
+          </section>
+
+        </section>
+
+        <aside class="dashboard-right card compact-card">
+          <div class="section-head">
+            <h2>Quick actions</h2>
+          </div>
+          <div class="quick-actions">
+            <a class="quick-action" href="{{ url_for('class_view') }}">Manage Classes</a>
+            <a class="quick-action" href="{{ url_for('teacher_content_manager') }}">Content manager</a>
+            <a class="quick-action" href="{{ url_for('lesson_designer_index') }}">Lesson designer</a>
+            <a class="quick-action" href="{{ url_for('settings') }}">Accessibility settings</a>
+            <a class="quick-action" href="{{ url_for('markbook_page')}}">Your Markbook</a>
+          </div>
+
+          <!--   <div class="activity-panel">
+            <h3>Recent activity</h3>
+            <ul class="activity-list">
+              {% for item in recent_activity %}
+                <li>{{ item }}</li>
+              {% else %}
+                <li class="muted">No recent activity.</li>
+              {% endfor %}
+            </ul>
+          </div>   -->
+        </aside>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Staff dashboard powered by NEAt</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L1T1",
+    "text":  "The Treaty of Versailles was signed on June 28, 1919, officially ending the state of war between Germany and the Allied Powers.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What year was the Treaty of Versailles signed?",
+                          "acceptable_answers":  [
+                                                     "C",
+                                                     "1919"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "1914"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "1918"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "1919"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "1923"
+                                          }
+                                      ]
+                      }
+                  ]
+}

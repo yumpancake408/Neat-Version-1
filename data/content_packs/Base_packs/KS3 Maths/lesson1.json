@@ -1,0 +1,13 @@
+{
+    "name": "Welcome to KS3 Maths",
+    "content_pack": "Key Stage 3 | Maths",
+    "stages" : "3",
+    "structure" : {
+        "1": "welcomeslide.md",
+        "2": "L1T1.quiz",
+    "3": "L1T2.quiz",
+    "4": "L1T3.quiz",
+    "5": "L1T4.quiz",
+    "6": "L1T5.quiz"}
+    
+}

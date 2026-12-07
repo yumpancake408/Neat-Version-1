@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Development Gap",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l19.md",
+                      "2":  "L19T1.quiz",
+                      "3":  "L19T2.quiz"
+                  }
+}

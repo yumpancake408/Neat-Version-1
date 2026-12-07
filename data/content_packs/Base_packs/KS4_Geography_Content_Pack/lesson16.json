@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Urban Change in NEEs",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l16.md",
+                      "2":  "L16T1.quiz",
+                      "3":  "L16T2.quiz"
+                  }
+}

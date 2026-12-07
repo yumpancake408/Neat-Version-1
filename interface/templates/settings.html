@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>Accessibility Settings - {{ school_name }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Student settings</p>
+            <h1>Accessibility customisation</h1>
+          </div>
+        </div>
+        <div class="dashboard-topbar__actions">
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="settings-layout">
+        <section class="card compact-card">
+          <div class="section-head">
+            <h2>Reading preferences</h2>
+          </div>
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+              <p class="editor-flash editor-flash--{{ category }}">{{ message }}</p>
+            {% endfor %}
+          {% endwith %}
+          <form class="settings-form" action="{{ url_for('save_settings') }}" method="POST">
+            <label for="accent_primary">Primary accent colour</label>
+            <input id="accent_primary" name="accent_primary" type="color" value="{{ settings.accent_primary }}">
+
+            <label for="accent_secondary">Secondary accent colour</label>
+            <input id="accent_secondary" name="accent_secondary" type="color" value="{{ settings.accent_secondary }}">
+
+            <label class="settings-toggle">
+              <input type="checkbox" name="square_corners" {% if settings.square_corners %}checked{% endif %}>
+              <span>Use square corners</span>
+            </label>
+            <label class="settings-toggle">
+              <input type="checkbox" name="dark_text" {% if settings.dark_text %}checked{% endif %}>
+              <span>Use dark black text</span>
+            </label>
+            <label class="settings-toggle">
+              <input type="checkbox" name="dyslexic_style" {% if settings.dyslexic_style %}checked{% endif %}>
+              <span>Use dyslexic-friendly spacing and type</span>
+            </label>
+
+            <div class="editor-actions">
+              <a class="button" href="{{ url_for('dashboard') }}">Cancel</a>
+              <button type="submit">Save preferences</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="card compact-card">
+          <h2>What these options do</h2>
+          <ul class="activity-list">
+            <li>Accent colours change buttons, focus states, and highlights.</li>
+            <li>Square corners remove rounded interface shapes.</li>
+            <li>Dark black text increases text contrast.</li>
+            <li>Dyslexic-friendly mode uses more familiar spacing and type.</li>
+          </ul>
+        </aside>
+      </main>
+    </div>
+  </body>
+</html>

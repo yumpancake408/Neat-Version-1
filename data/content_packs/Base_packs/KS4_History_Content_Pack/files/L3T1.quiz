@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L3T1",
+    "text":  "Stresemann introduced the Rentenmark in November 1923, backed by agricultural land and industrial resources, which successfully stabilized German currency.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What temporary currency was introduced by Gustav Stresemann in 1923 to stop hyperinflation?",
+                          "acceptable_answers":  [
+                                                     "B",
+                                                     "Rentenmark"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Reichsmark"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Rentenmark"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Deutschmark"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Euro"
+                                          }
+                                      ]
+                      }
+                  ]
+}

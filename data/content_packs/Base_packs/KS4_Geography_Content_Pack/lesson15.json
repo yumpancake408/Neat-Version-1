@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Urbanisation \u0026 Megacities",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l15.md",
+                      "2":  "L15T1.quiz",
+                      "3":  "L15T2.quiz"
+                  }
+}

@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>{{ title }} - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Student post view</p>
+            <h1>{{ title }}</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="editor-layout post-view-layout">
+        <section class="card compact-card post-view-main">
+          <div class="section-head">
+            <div>
+              <h2>{{ title }}</h2>
+              <p class="muted">Teacher UUID:  {{ Teacher }} This is useful if you see something irregular below!</p>
+            </div>
+            <div class="post-meta-tags">
+              <span class="post-pill post-pill--type {% if post_type == 'assignment' %}post-pill--assignment{% endif %}">
+                {{ 'Assignment' if post_type == 'assignment' else 'Post' }}
+              </span>
+              {% if due_date %}
+                <span class="post-pill post-pill--due">Due {{ due_date }}</span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="post-pills post-view-classes">
+            {% if is_all_classes %}
+              <span class="post-pill">All classes</span>
+            {% else %}
+              {% for class_name in Classes_Selected %}
+                <span class="post-pill">{{ class_name }}</span>
+              {% else %}
+                <span class="post-pill">No classes</span>
+              {% endfor %}
+            {% endif %}
+          </div>
+
+          <p class="post-meta muted">Posted {{ created_at }}</p>
+
+          <article id="postBody" class="markdown-preview post-view-content"></article>
+
+          {% if post_type == 'assignment' and assignment_activities %}
+            <section class="post-view-files">
+              <div class="section-head">
+                <h2>Assignment tasks</h2>
+                <span class="post-pill">Your Linked Tasks</span>
+              </div>
+              <p class="muted">Open each linked Revision lesson to complete this assignment.</p>
+              <ul class="attachment-list attachment-list--view">
+                {% for activity in assignment_activities %}
+                  <li>
+                    <div>
+                      <strong>{{ activity.lesson_name or activity.lesson_file }}</strong>
+                      <p class="muted">Approved lesson task</p>
+                    </div>
+                    <a class="button" href="{{ url_for('lesson_view', pack_folder=activity.pack_folder, lesson_file=activity.lesson_file, class_id=activity.class_id, post_id=post_id) }}">Open task</a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </section>
+          {% endif %}
+
+          <section class="post-view-files">
+            <div class="section-head">
+              <h2>Files</h2>
+              <span class="post-pill">{{ attachments|length }}</span>
+            </div>
+
+            {% if attachments %}
+              <ul class="attachment-list attachment-list--view">
+                {% for file in attachments %}
+                  <li>
+                    <div>
+                      <strong>{{ file.name }}</strong>
+                      <p class="muted">
+                        {% if file.size %}{{ file.size }} bytes{% endif %}
+                        {% if file.mime_type %} · {{ file.mime_type }}{% endif %}
+                      </p>
+                    </div>
+                    {% if file.url %}
+                      <a class="button" href="{{ file.url }}">Download</a>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p class="muted">No files attached to this post.</p>
+            {% endif %}
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script id="postMarkdown" type="application/json">{{ post_content|tojson }}</script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+      const postBody = document.getElementById('postBody');
+      const rawMarkdown = JSON.parse(document.getElementById('postMarkdown').textContent);
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      if (window.marked) {
+        postBody.innerHTML = marked.parse(rawMarkdown || '');
+      } else {
+        postBody.textContent = rawMarkdown || '';
+      }
+
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

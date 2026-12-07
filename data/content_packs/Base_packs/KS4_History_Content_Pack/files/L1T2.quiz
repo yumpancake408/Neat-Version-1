@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L1T2",
+    "text":  "Under the Treaty of Versailles, disarmament clauses restricted the German army to 100,000 soldiers with no tanks, submarines, or air force.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "Which term describes the military restriction that reduced Germany\u0027s army to 100,000 men?",
+                          "acceptable_answers":  [
+                                                     "B",
+                                                     "Disarmament"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Demilitarization"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Disarmament"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Conscription"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Mobilization"
+                                          }
+                                      ]
+                      }
+                  ]
+}

@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Urban Change in the UK",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l17.md",
+                      "2":  "L17T1.quiz",
+                      "3":  "L17T2.quiz"
+                  }
+}

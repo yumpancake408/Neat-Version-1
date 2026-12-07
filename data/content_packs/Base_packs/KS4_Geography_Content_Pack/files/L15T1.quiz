@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L15T1",
+    "text":  "Key knowledge check for urbanisation \u0026 megacities covering core principles and processes.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "What is a primary focus when studying urbanisation \u0026 megacities?",
+                          "acceptable_answers":  [
+                                                     "A",
+                                                     "Option A"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Option A"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Option B"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Option C"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Option D"
+                                          }
+                                      ]
+                      }
+                  ]
+}

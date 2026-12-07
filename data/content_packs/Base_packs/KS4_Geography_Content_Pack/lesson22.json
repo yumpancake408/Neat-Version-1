@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Global Resource Management",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l22.md",
+                      "2":  "L22T1.quiz",
+                      "3":  "L22T2.quiz"
+                  }
+}

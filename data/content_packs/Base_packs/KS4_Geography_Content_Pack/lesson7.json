@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Deforestation",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l7.md",
+                      "2":  "L7T1.quiz",
+                      "3":  "L7T2.quiz"
+                  }
+}

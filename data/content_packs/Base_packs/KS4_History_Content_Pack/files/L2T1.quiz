@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L2T1",
+    "text":  "Karl Liebknecht and Rosa Luxemburg led the communist Spartacist League in an attempted revolution in Berlin in January 1919.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "Who led the left-wing Spartacist Uprising in January 1919?",
+                          "acceptable_answers":  [
+                                                     "B",
+                                                     "Karl Liebknecht and Rosa Luxemburg"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Wolfgang Kapp and Walther von LÃ¼ttwitz"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Karl Liebknecht and Rosa Luxemburg"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Friedrich Ebert and Gustav Noske"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Adolf Hitler and Erich Ludendorff"
+                                          }
+                                      ]
+                      }
+                  ]
+}

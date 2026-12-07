@@ -1,0 +1,33 @@
+﻿{
+    "type":  "quiz",
+    "title":  "L3T2",
+    "text":  "Key concepts for assessment including case study facts and detailed terminology.",
+    "questions":  [
+                      {
+                          "id":  "Q1",
+                          "text":  "Which statement accurately describes key features of tropical storms?",
+                          "acceptable_answers":  [
+                                                     "B",
+                                                     "Option B"
+                                                 ],
+                          "options":  [
+                                          {
+                                              "key":  "A",
+                                              "text":  "Option A"
+                                          },
+                                          {
+                                              "key":  "B",
+                                              "text":  "Option B"
+                                          },
+                                          {
+                                              "key":  "C",
+                                              "text":  "Option C"
+                                          },
+                                          {
+                                              "key":  "D",
+                                              "text":  "Option D"
+                                          }
+                                      ]
+                      }
+                  ]
+}

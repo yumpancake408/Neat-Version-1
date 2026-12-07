@@ -1,0 +1,38 @@
+<!doctype html>
+<!--Figured out HTML comments on 10th October 2026..... AAAAAAAAA, So here is my explanation of the files.-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Pick a school — NEAt</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}"> <!--As seen in all the files,
+  This links my HUGE style sheet to the school selection page.-->
+  
+</head>
+<body>
+  <div class="body_div">
+  <img class="logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="NEAT.png">
+  <p>This NEAt instance is hosted by {{instance_hoster}}</p> <!--Instance Hoster follows the model of the program
+  Academy licences the program and be the instance hoster. In the case of Morecambe Bay Academy--That's the bay trust! -->
+  <h2>Pick a school</h2>
+
+  <select id="schoolPicker" class="picker">
+    <option value="">— choose a school —</option>
+    {% for id, name in schools %} <!--Lists all schools in the program.-->
+      <option value="{{ id }}">{{ name }}</option>
+    {% endfor %}
+  </select>
+
+  <script>
+    document.getElementById('schoolPicker').addEventListener('change', function() {
+      const id = this.value;
+      if (id) window.location.href = `/schools/${id}`;
+    });
+  </script>
+  </div>
+  <div class="footer">
+    <p>{{instance_hoster}} is providing this NEAt Session. </p>
+  </div>
+</body>
+</html>

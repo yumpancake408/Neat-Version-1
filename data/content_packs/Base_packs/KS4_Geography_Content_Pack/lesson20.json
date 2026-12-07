@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Reducing the Gap",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l20.md",
+                      "2":  "L20T1.quiz",
+                      "3":  "L20T2.quiz"
+                  }
+}

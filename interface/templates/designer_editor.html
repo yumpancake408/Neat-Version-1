@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8">
+    <title>Edit Lesson Draft - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+    <style>
+      .designer-builder { display: grid; gap: 16px; }
+      .lesson-manager-grid { width: 100%; max-width: none; grid-template-columns: minmax(0, 1fr) 280px; box-sizing: border-box; }
+      .lesson-manager-main { width: 100%; min-width: 0; box-sizing: border-box; }
+      .designer-lesson-details, .designer-stage-card { width: 100%; box-sizing: border-box; border: 1px solid var(--border-soft); border-radius: var(--radius-md); padding: 18px; background: var(--surface-muted); }
+      .designer-stage-card { background: var(--surface); }
+      .designer-stage-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .designer-stage-title { display: flex; align-items: center; gap: 10px; }
+      .designer-stage-number { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-weight: 700; }
+      .designer-stage-actions, .designer-add-row { display: flex; gap: 6px; flex-wrap: wrap; }
+      .designer-stage-fields { display: grid; gap: 12px; margin-top: 14px; }
+      .designer-question { border: 1px solid var(--border-soft); border-radius: var(--radius-sm); padding: 14px; display: grid; gap: 10px; margin-top: 12px; }
+      .designer-question-head { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+      .designer-option-row { display: grid; grid-template-columns: 32px minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-top: 8px; }
+      .designer-images { border: 1px solid var(--border-soft); padding: 12px; }
+      .designer-empty { padding: 18px; border: 1px dashed var(--border-soft); border-radius: var(--radius-sm); text-align: center; }
+      @media (max-width: 1100px) { .lesson-manager-grid { grid-template-columns: minmax(0, 1fr); } }
+    </style>
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div><p class="dashboard-kicker">Lesson designer</p><h1>Edit Draft</h1></div>
+        </div>
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('lesson_designer_index', class_id=class_id) }}" class="button dashboard-logout">Back to Class Index</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-grid lesson-manager-grid">
+        <section class="dashboard-main lesson-manager-main card compact-card">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="editor-flash-wrap">
+                {% for category, message in messages %}
+                  <div class="editor-flash {% if category == 'error' %}editor-flash--error{% else %}editor-flash--success{% endif %}">{{ message }}</div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <div class="section-head"><div><p class="dashboard-kicker">Python form editor</p><h2>Build this lesson</h2></div><span class="post-pill">Draft</span></div>
+          <p class="muted">All stage data is built and saved by Python. Each stage is JSON stored in a .quiz file.</p>
+
+          <form method="POST" action="{{ url_for('designer_save_draft') }}" enctype="multipart/form-data">
+            <input type="hidden" name="class_id" value="{{ class_id }}">
+            <input type="hidden" name="pack_folder" value="{{ pack_folder }}">
+            <input type="hidden" name="lesson_file" value="{{ lesson_file }}">
+            <input type="hidden" name="stage_order" id="stage_order">
+
+            <div class="designer-lesson-details">
+              <label class="editor-field">Lesson name
+                <input name="lesson_name" value="{{ lesson_data.name or '' }}" required maxlength="160">
+              </label>
+              <label class="editor-field">Content pack label
+                <input name="content_pack" value="{{ lesson_data.content_pack or '' }}" maxlength="160">
+              </label>
+            </div>
+
+            <div class="designer-builder">
+              {% for stage in stages %}
+                {% set stage_index = loop.index0 %}
+                <article class="designer-stage-card" data-stage-card>
+                  <input type="hidden" name="stage_{{ stage_index }}_file_name" value="{{ stage.file_name }}">
+                  <input type="hidden" name="stage_{{ stage_index }}_type" value="{{ stage.type }}">
+                  <div class="designer-stage-head">
+                    <div class="designer-stage-title">
+                      <span class="designer-stage-number">{{ loop.index }}</span>
+                      <div><strong>{{ stage.type|title }}</strong><p class="muted">{{ stage.file_name }}</p></div>
+                    </div>
+                    <div class="designer-stage-actions">
+                      <button type="button" data-order="up" {% if loop.first %}disabled{% endif %}>Up</button>
+                      <button type="button" data-order="down" {% if loop.last %}disabled{% endif %}>Down</button>
+                      <button name="action" value="remove:{{ stage_index }}" formaction="{{ url_for('designer_save_draft') }}" type="submit">Remove</button>
+                    </div>
+                  </div>
+
+                  <div class="designer-stage-fields">
+                    <label class="editor-field">Stage title
+                      <input name="stage_{{ stage_index }}_title" value="{{ stage.title or '' }}">
+                    </label>
+                    <label class="editor-field">{% if stage.type == 'quiz' %}Instructions{% else %}Content{% endif %}
+                      <textarea name="stage_{{ stage_index }}_text" rows="8">{{ stage.text or '' }}</textarea>
+                    </label>
+
+                    {% if stage.type in ['video', 'webbing'] %}
+                      <label class="editor-field">{% if stage.type == 'video' %}Video URL{% else %}Web page URL{% endif %}
+                        <input type="url" name="stage_{{ stage_index }}_link" value="{{ stage.link or '' }}">
+                      </label>
+                    {% endif %}
+
+                    {% if stage.type == 'quiz' %}
+                      <input type="hidden" name="stage_{{ stage_index }}_question_count" value="{{ stage.questions|length }}">
+                      {% for question in stage.questions %}
+                        {% set question_index = loop.index0 %}
+                        <div class="designer-question">
+                          <div class="designer-question-head">
+                            <strong>Question {{ loop.index }}</strong>
+                            <button name="action" value="remove_question:{{ stage_index }}:{{ question_index }}" type="submit">Remove</button>
+                          </div>
+                          <label class="editor-field">Question text
+                            <textarea name="stage_{{ stage_index }}_question_{{ question_index }}_text" rows="3">{{ question.text or '' }}</textarea>
+                          </label>
+                          {% for option in question.options %}
+                            <label class="designer-option-row">
+                              <input type="radio" name="stage_{{ stage_index }}_question_{{ question_index }}_answer" value="{{ option.key }}" {% if question.acceptable_answers and question.acceptable_answers[0] == option.key %}checked{% endif %}>
+                              <strong>{{ option.key }}</strong>
+                              <input name="stage_{{ stage_index }}_question_{{ question_index }}_option_{{ option.key }}" value="{{ option.text or '' }}" placeholder="Option {{ option.key }}">
+                            </label>
+                          {% endfor %}
+                        </div>
+                      {% endfor %}
+                      <button name="action" value="add_question:{{ stage_index }}" type="submit">+ Add question</button>
+                    {% endif %}
+
+                    <fieldset class="designer-images">
+                      <legend>Images (up to 3)</legend>
+                      {% for slot in [1, 2, 3] %}
+                        <input type="hidden" name="stage_{{ stage_index }}_image_{{ slot }}" value="{{ stage.images.get(slot|string, '') }}">
+                        <label class="editor-field">Image {{ slot }}
+                          {% if stage.images.get(slot|string) %}<span class="muted">Saved: {{ stage.images.get(slot|string) }}</span>{% endif %}
+                          <input type="file" name="stage_image__{{ stage.file_name }}__{{ slot }}" accept="image/*">
+                        </label>
+                      {% endfor %}
+                    </fieldset>
+                  </div>
+                </article>
+              {% else %}
+                <div class="designer-empty">No stages yet. Use one of the buttons below to add a stage.</div>
+              {% endfor %}
+            </div>
+
+            <div class="designer-add-row">
+              <button name="action" value="add_text" type="submit">+ Text</button>
+              <button name="action" value="add_video" type="submit">+ Video</button>
+              <button name="action" value="add_web" type="submit">+ Web page</button>
+              <button name="action" value="add_quiz" type="submit">+ Quiz</button>
+              <button name="action" value="save" type="submit">Save Draft</button>
+              <a class="button" href="{{ url_for('lesson_view', pack_folder=pack_folder, lesson_file=lesson_file, class_id=class_id, draft=1) }}">Preview Saved Draft</a>
+            </div>
+          </form>
+
+          <form method="POST" action="{{ url_for('designer_publish_draft') }}" class="designer-publish-form">
+            <input type="hidden" name="class_id" value="{{ class_id }}">
+            <input type="hidden" name="pack_folder" value="{{ pack_folder }}">
+            <input type="hidden" name="lesson_file" value="{{ lesson_file }}">
+            <button type="submit">Publish Draft For Class</button>
+          </form>
+
+          <details class="designer-advanced">
+            <summary>Advanced: view lesson container JSON</summary>
+            <textarea rows="12" readonly>{{ lesson_json }}</textarea>
+          </details>
+        </section>
+
+        <aside class="dashboard-right card compact-card">
+          <div class="section-head"><h2>How it works</h2></div>
+          <ul class="activity-list">
+            <li>Python renders and saves every stage.</li>
+            <li>Each stage is JSON stored in a .quiz file.</li>
+            <li>Markdown is written in the text field of text stages.</li>
+            <li>Each stage can contain up to three images.</li>
+          </ul>
+        </aside>
+      </main>
+    </div>
+  </body>
+  <script>
+    // Move cards in the page. Python still saves the final order.
+    var stageBuilder = document.querySelector('.designer-builder');
+    var stageForm = document.querySelector('form[enctype="multipart/form-data"]');
+
+    function updateStageOrder() {
+  var cards = stageBuilder.querySelectorAll('[data-stage-card]');
+  var order = [];
+  var index;
+
+  for (index = 0; index < cards.length; index += 1) {
+    var fileInput = cards[index].querySelector(
+      'input[name$="_file_name"]'
+    );
+
+    if (fileInput) {
+      order.push(fileInput.value);
+    }
+
+    var number = cards[index].querySelector('.designer-stage-number');
+    if (number) {
+      number.textContent = index + 1;
+    }
+  }
+
+  document.getElementById('stage_order').value = order.join(',');
+
+  var buttons = stageBuilder.querySelectorAll('[data-order]');
+
+  for (index = 0; index < buttons.length; index += 1) {
+    var card = buttons[index].closest('[data-stage-card]');
+    var first = card === cards[0];
+    var last = card === cards[cards.length - 1];
+
+    if (buttons[index].getAttribute('data-order') === 'up') {
+      buttons[index].disabled = first;
+    } else {
+      buttons[index].disabled = last;
+    }
+  }
+}
+    stageBuilder.addEventListener('click', function (event) {
+      var button = event.target.closest('[data-order]');
+      if (!button) return;
+      var card = button.closest('[data-stage-card]');
+      if (button.getAttribute('data-order') === 'up' && card.previousElementSibling) {
+        stageBuilder.insertBefore(card, card.previousElementSibling);
+      }
+      if (button.getAttribute('data-order') === 'down' && card.nextElementSibling) {
+        stageBuilder.insertBefore(card.nextElementSibling, card);
+      }
+      updateStageOrder();
+    });
+
+    stageForm.addEventListener('submit', updateStageOrder);
+updateStageOrder();
+  </script>
+</html>

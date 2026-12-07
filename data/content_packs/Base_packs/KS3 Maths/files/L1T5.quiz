@@ -1,0 +1,27 @@
+{
+    "type": "quiz",
+    "title": "Number Knowledge Extension",
+    "text": "Short answer questions on number properties.",
+    "questions": [
+        {
+            "id": "Q1",
+            "text": "What is the highest common factor (HCF) of 18 and 24?",
+            "acceptable_answers": ["6", "six"]
+        },
+        {
+            "id": "Q2",
+            "text": "What is the lowest common multiple (LCM) of 4 and 6?",
+            "acceptable_answers": ["12", "twelve"]
+        },
+        {
+            "id": "Q3",
+            "text": "Is 1 a prime number? Answer yes or no.",
+            "acceptable_answers": ["no", "n"]
+        },
+        {
+            "id": "Q4",
+            "text": "Give one square number between 20 and 40.",
+            "acceptable_answers": ["25", "36"]
+        }
+    ]
+}

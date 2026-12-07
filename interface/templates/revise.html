@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+		<meta charset="utf-8" />
+		<title>Revision Library - {{ school_name or 'School' }}</title>
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+		<link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+	</head>
+	<body class="dashboard-page">
+		<div class="dashboard-shell staff-dashboard">
+			<header class="dashboard-topbar is-at-top">
+				<div class="dashboard-brand">
+					<img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+					<div>
+						<p class="dashboard-kicker">Student tools</p>
+						<h1>Revision Library</h1>
+					</div>
+				</div>
+
+				<div class="dashboard-topbar__actions">
+					<span class="dashboard-school">{{ school_name }}</span>
+					<a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+					<a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+				</div>
+			</header>
+
+			<main class="dashboard-grid lesson-manager-grid">
+				<section class="dashboard-main lesson-manager-main card compact-card">
+					<div class="section-head">
+						<h2>Approved Lessons</h2>
+						<span class="dashboard-count">{{ total_lessons }}</span>
+					</div>
+
+					{% for class_bucket in lessons_by_class %}
+						<div class="section-head lesson-section-head">
+							<h2>{{ class_bucket.class_name }}</h2>
+							<span class="dashboard-count">{{ class_bucket.lessons|length }}</span>
+						</div>
+
+						<div class="lesson-catalog">
+							{% for lesson in class_bucket.lessons %}
+								<article class="lesson-row">
+									<div>
+										<p class="lesson-row__kicker">{{ lesson.pack_name }}</p>
+										<h3>{{ lesson.lesson_name }}</h3>
+										<p class="muted">{{ lesson.lesson_file }} · {{ lesson.topic_count }} topics</p>
+									</div>
+									<a class="button" href="{{ url_for('lesson_view', pack_folder=lesson.pack_folder, lesson_file=lesson.lesson_file, class_id=class_bucket.class_id) }}">Open Lesson</a>
+								</article>
+							{% else %}
+								<p class="muted">No approved lessons yet for this class.</p>
+							{% endfor %}
+						</div>
+					{% else %}
+						<p class="muted">You are not assigned to any classes yet.</p>
+					{% endfor %}
+				</section>
+
+				<aside class="dashboard-right card compact-card">
+					<div class="section-head">
+						<h2>What you see</h2>
+					</div>
+					<ul class="activity-list">
+						<li>Only teacher-approved class lessons are shown.</li>
+						<li>Teachers edit and modify lesson content so it's tailored to you.</li>
+						<li>Ask your teacher if a lesson is missing.</li>
+					</ul>
+				</aside>
+			</main>
+
+			<footer class="footer dashboard-footer">
+				<div class="dashboard-footer__inner">
+					<div>
+						<strong>{{ school_name }}</strong>
+						<p>Revision library powered by NEAt</p>
+					</div>
+					<p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+				</div>
+			</footer>
+		</div>
+
+		<script>
+			const dashboardTopbar = document.querySelector('.dashboard-topbar');
+
+			function updateDashboardTopbarState() {
+				if (!dashboardTopbar) {
+					return;
+				}
+
+				const atTop = window.scrollY <= 8;
+				dashboardTopbar.classList.toggle('is-at-top', atTop);
+				dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+			}
+
+			updateDashboardTopbarState();
+			window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+			window.addEventListener('resize', updateDashboardTopbarState);
+		</script>
+	</body>
+</html>

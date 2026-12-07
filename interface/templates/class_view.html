@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>Class Management - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+  </head>
+  <body class="dashboard-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Class management</p>
+            <h1>Manage Classes</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="dashboard-grid class-management-grid">
+        <aside class="dashboard-sidebar card compact-card class-sidebar">
+          <div class="section-head">
+            <h2>Your classes</h2>
+            <span class="dashboard-count">{{ classes|length }}</span>
+          </div>
+
+          <ul class="class-list">
+            {% for c in classes %}
+              <li>
+                <a class="class-link {% if selected_class_id == c.id %}class-link--active{% endif %}" href="{{ url_for('class_view', class_id=c.id) }}">
+                  <span class="class-link__name">{{ c.name }}</span>
+                  <span class="muted">{{ c.student_count }} students</span>
+                </a>
+              </li>
+            {% else %}
+              <li class="muted">No classes yet. Create your first class.</li>
+            {% endfor %}
+          </ul>
+        </aside>
+
+        <section class="dashboard-main">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              <div class="editor-flash-wrap">
+                {% for category, message in messages %}
+                  <div class="editor-flash {% if category == 'error' %}editor-flash--error{% else %}editor-flash--success{% endif %}">
+                    {{ message }}
+                  </div>
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% endwith %}
+
+          <section class="card compact-card">
+            <div class="section-head">
+              <h2>Create class</h2>
+            </div>
+            <form class="class-create-form" action="{{ url_for('create_class_post') }}" method="POST">
+              <input type="text" name="class_name" placeholder="e.g. Year 9 - Computing" maxlength="255" required>
+              <button type="submit">Create Class</button>
+            </form>
+          </section>
+
+          <section class="card compact-card">
+            <div class="section-head">
+              <h2>Students in {{ selected_class_name or 'selected class' }}</h2>
+            </div>
+
+            {% if selected_class_id %}
+              <form action="{{ url_for('update_class_members', class_id=selected_class_id) }}" method="POST" class="class-members-form">
+                <label for="studentSearch" class="class-search-label">Search students</label>
+                <input id="studentSearch" type="text" placeholder="Type username to filter students...">
+
+                <div id="studentsContainer" class="student-checkboxes">
+                  {% for student in students %}
+                    <label class="student-checkbox" data-username="{{ student.username|lower }}">
+                      <input
+                        type="checkbox"
+                        name="student_ids"
+                        value="{{ student.id }}"
+                        {% if student.id in selected_members %}checked{% endif %}
+                      >
+                      <span>{{ student.username }}</span>
+                    </label>
+                  {% else %}
+                    <p class="muted">No student accounts found in ACC.</p>
+                  {% endfor %}
+                </div>
+
+                <div class="editor-actions">
+                  <button type="submit">Save Members</button>
+                </div>
+              </form>
+            {% else %}
+              <p class="muted">Create or select a class to start adding students.</p>
+            {% endif %}
+          </section>
+        </section>
+
+        <aside class="dashboard-right card compact-card">
+          <div class="section-head">
+            <h2>How this works</h2>
+          </div>
+          <ul class="activity-list">
+            <li>Create a class using the form.</li>
+            <li>Pick a class!</li>
+            <li>Search and tick students from your school. You can add anyone.</li>
+            <li>Save members to update the system. Once saved the information should be active on the website.</li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Class management powered by NEAt - NEAtSystems</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+      const searchInput = document.getElementById('studentSearch');
+      const studentRows = document.querySelectorAll('.student-checkbox');
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      function applyStudentFilter() {
+        if (!searchInput) {
+          return;
+        }
+        const query = searchInput.value.trim().toLowerCase();
+        studentRows.forEach((row) => {
+          const username = row.dataset.username || '';
+          row.style.display = username.includes(query) ? '' : 'none';
+        });
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyStudentFilter);
+      }
+
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

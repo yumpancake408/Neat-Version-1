@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" /> <!--Discovered comments in html & CSS Will add these now (14th October 2026)-->
+    <title>MarkBook - {{ school_name or 'School' }}</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+    <style> /*General styling, my CSS file is huge and becoming a pain to search through. 
+    I will try embed styling in future elements to avoid this as its been difficult recently! */
+      :root {
+        --markbook-bg: var(--page-bg, #e8f2ff);
+        --markbook-surface: var(--surface, #fff);
+        --markbook-muted: var(--surface-muted, #f6faff);
+        --markbook-border: var(--border-soft, #d5e4f8);
+        --markbook-text: var(--text, #141f31);
+        --markbook-subtle: var(--text-muted, #4a5870);
+        --markbook-brand: var(--brand, #55c8be);
+        --markbook-brand-dark: var(--brand-dark, #176c67);
+        --markbook-danger: var(--danger-text, #b8192e);
+        --markbook-radius: var(--radius-md, 16px);
+      }
+      .markbook-page { 
+        background: var(--markbook-bg); 
+        color: var(--markbook-text); }
+      .markbook-main { 
+        display: flex; 
+        flex-direction: column; 
+        gap: 16px; }
+      .markbook-toolbar { 
+        display: flex; 
+        gap: 12px; 
+        align-items: end; 
+        flex-wrap: wrap; }
+      .markbook-filter { 
+        display: grid; 
+        gap: 6px; 
+        min-width: 190px; 
+        flex: 1 1 190px; }
+      .markbook-filter label, .markbook-table th { 
+        color: var(--markbook-subtle); 
+        font-size: .76rem; 
+        font-weight: 800; 
+        letter-spacing: .08em; 
+        text-transform: uppercase; }
+      .markbook-filter select { 
+        width: 100%; 
+        text-align: left; 
+        background: var(--markbook-surface); }
+      .markbook-summary { 
+        display: grid; 
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+         gap: 10px; }
+      .markbook-stat { background: var(--markbook-muted); 
+        border: 1px solid var(--markbook-border); 
+        border-radius: var(--markbook-radius); 
+        padding: 13px; }
+      .markbook-stat strong { display: block; 
+        color: var(--markbook-text); 
+        font-size: 1.4rem; }
+      .markbook-stat span { color: var(--markbook-subtle); /*I keep forgetting html uses american spellings haha.*/
+         font-size: .82rem; }
+      .markbook-table-wrap { 
+        overflow-x: auto;
+        border: 1px solid var(--markbook-border); 
+        border-radius: var(--markbook-radius); 
+        background: var(--markbook-surface); }
+      .markbook-table { 
+        width: 100%; 
+        border-collapse: collapse; }
+      .markbook-table th, .markbook-table td { 
+        padding: 13px 15px; 
+        border-bottom: 1px solid var(--markbook-border); 
+        text-align: left; 
+        white-space: nowrap; }
+      .markbook-table th { 
+        background: var(--markbook-muted); }
+      .markbook-table tr:last-child td { 
+        border-bottom: 0; }
+      .student-name { 
+        font-weight: 800; 
+        color: var(--markbook-text); }
+      .student-id, .completed-date { color: var(--markbook-subtle); font-size: .84rem; }
+      .progress-ring { --progress: 0;
+         width: 46px; 
+         height: 46px;
+          display: inline-grid;
+           place-items: center; 
+           border-radius: 50%; 
+           background: conic-gradient(var(--markbook-brand) calc(var(--progress) * 1%), var(--markbook-border) 0); 
+           position: relative; }
+      .progress-ring::after { content: ""; 
+      position: absolute; 
+      inset: 5px; 
+      border-radius: inherit; 
+      background: var(--markbook-surface); }
+      .progress-ring span { 
+        position: relative; 
+        z-index: 1; 
+        font-size: .72rem; 
+        font-weight: 800; }
+      .ai-flag { 
+        display: inline-flex; 
+        align-items: center; 
+        gap: 6px; 
+        color: var(--markbook-danger); 
+        font-weight: 800; 
+        font-size: .82rem; }
+      .ai-flag.is-clear { 
+        color: var(--markbook-brand-dark); }
+      .seen-check { 
+        width: 20px; 
+        height: 20px; 
+        accent-color: var(--markbook-brand-dark); 
+        cursor: pointer; }
+      .markbook-empty { 
+        padding: 28px; 
+        text-align: center; 
+        color: var(--markbook-subtle); } /*Did the same mistake again but corrected it haha*/
+      .markbook-help { 
+        align-self: start; }
+      .markbook-help strong { color: var(--markbook-brand-dark); }
+
+      /* On phones each table row becomes a card so no horizontal scrolling is needed. */
+      @media (max-width: 760px) {
+        .markbook-summary {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+
+        .markbook-toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        .markbook-filter {
+          min-width: 0;
+        }
+
+        .markbook-table-wrap {
+          overflow: visible;
+          border: 0;
+          background: transparent;
+        }
+
+        .markbook-table,
+        .markbook-table thead,
+        .markbook-table tbody,
+        .markbook-table tr,
+        .markbook-table td {
+          display: block;
+          width: 100%;
+          box-sizing: border-box;
+        }
+
+        .markbook-table thead {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          clip-path: inset(50%);
+          white-space: nowrap;
+        }
+
+        .markbook-table tr[data-class] {
+          margin-bottom: 12px;
+          padding: 14px;
+          border: 1px solid var(--markbook-border);
+          border-radius: var(--markbook-radius);
+          background: var(--markbook-surface);
+          box-shadow: 0 8px 20px rgba(21, 46, 86, 0.08);
+        }
+
+        .markbook-table tr[data-class] td {
+          display: grid;
+          grid-template-columns: minmax(92px, 38%) 1fr;
+          gap: 10px;
+          align-items: center;
+          padding: 9px 0;
+          border-bottom: 1px solid var(--markbook-border);
+          white-space: normal;
+        }
+
+        .markbook-table tr[data-class] td:last-child {
+          border-bottom: 0;
+        }
+
+        .markbook-table tr[data-class] td::before {
+          content: attr(data-label);
+          color: var(--markbook-subtle);
+          font-size: .72rem;
+          font-weight: 800;
+          letter-spacing: .08em;
+          text-transform: uppercase;
+        }
+
+        .markbook-table .student-name,
+        .markbook-table .student-id {
+          overflow-wrap: anywhere;
+        }
+
+        .markbook-empty {
+          display: block;
+          border: 1px solid var(--markbook-border);
+          border-radius: var(--markbook-radius);
+          background: var(--markbook-surface);
+        }
+      }
+
+      /* Very narrow screens benefit from stacking the summary figures vertically. */
+      @media (max-width: 420px) {
+        .markbook-summary {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body class="dashboard-page markbook-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Teacher tools</p> <!-- Setting up basic GUI elements to create consistecy!-->
+            <h1>Your MarkBook</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span> <!--  <- Jinja Variables -->
+          <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      {% set class_list = class_options|default([]) %}
+      {% set markbook_list = markbook_rows|default([]) %}
+      <main class="dashboard-grid lesson-manager-grid">
+        <section class="dashboard-main markbook-main card compact-card">
+          <div class="section-head">
+            <div><p class="dashboard-kicker">Assignment overview</p><h2>Student progress</h2></div>
+            <span id="visibleCount" class="dashboard-count">{{ markbook_list|length }}</span>
+          </div>
+          <div class="markbook-toolbar">
+
+              <div class="markbook-filter">
+                <label for="classFilter">Class</label>
+                <select id="classFilter">
+                  <option value="all">All classes</option>
+                  {% for class_item in class_list %}
+                  <option value="{{ class_item.id|default(class_item.name) }}">{{ class_item.name|default(class_item) }}</option>
+                  {% endfor %}
+               </select>
+             </div>
+
+            <div class="markbook-filter">
+              <label for="activityFilter">Activity</label>
+              <select id="activityFilter">
+                <option value="all">All activities</option>
+                {% for lesson in lessons|default([]) %}
+                <option value="{{ lesson.lesson_file }}">{{ lesson.lesson_name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+          </div>
+
+          <div class="markbook-summary" aria-label="Markbook summary">
+
+            <div class="markbook-stat">
+              <strong id="studentCount">{{ markbook_list|length }}</strong>
+              <span>Students shown</span>
+            </div>
+
+            <div class="markbook-stat">
+              
+              <strong id="completionCount">0%</strong>
+              <span>Average completion</span>
+
+            </div>
+            <div class="markbook-stat">
+
+              <strong id="reviewCount">0</strong>
+              <span>AI reviews flagged</span>
+
+            </div>
+
+          </div>
+          <div class="markbook-table-wrap">
+            <table class="markbook-table">
+              <thead>
+                <tr>
+                  <th scope="col">Student</th><th scope="col">Class</th>
+                  <th scope="col">Progress</th><th scope="col">Suspected AI</th>
+                  <th scope="col">Date completed</th><th scope="col">Seen</th>
+              </tr>
+            </thead>
+            <tbody id="markbookRows">
+              {% for row in markbook_list %}{% set progress = row.progress|default(0)|int %}
+              <tr data-class="{{ row.class_id|default(row.class_name|default('')) }}" data-activity="{{ row.activity|default('')|e }}">
+                <td data-label="Student">
+                  <span class="student-name">{{ row.student_name|default('Unnamed student') }}</span>
+                  <br>
+                  <span class="student-id">{{ row.student_id|default('') }}</span>
+                </td>
+                <td data-label="Class">{{ row.class_name|default('Unassigned') }}</td>
+                <td data-label="Progress">
+                  <span class="progress-ring" style="--progress: {{ progress }}"><span>
+                    {{ progress }}%
+                  </span>
+                </span>
+              </td>
+              <td data-label="Suspected AI">
+                <span class="ai-flag{% if not row.suspected_ai|default(false) %} is-clear{% endif %}">
+                  {{ 'Review' if row.suspected_ai|default(false) else 'Clear' }}
+                </span>
+              </td>
+              <td data-label="Date completed" class="completed-date">{{ row.completed_at|default('Not completed') }}</td>
+              <td data-label="Seen">
+                <input class="seen-check" type="checkbox" aria-label="Mark {{ row.student_name|default('student') }} as seen" {% if row.seen|default(false) %}checked{% endif %}>
+              </td>
+            </tr>{% else %}<tr id="emptyRow">
+              <td colspan="6" class="markbook-empty">No markbook records are available yet.</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+        </section>
+
+        <aside class="dashboard-right card compact-card markbook-help">
+          <div class="section-head">
+            <h2>MarkBook</h2>
+          </div>
+          <ul class="activity-list">
+            <li><strong>Progress</strong> shows completion percentage.</li>
+            <li><strong>Review</strong> highlights a suspected AI submission.</li>
+            <li>Tick <strong>Seen</strong> after checking a row.</li>
+          </ul>
+        </aside>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Content manager powered by NEAt</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar');
+      const classFilter = document.getElementById('classFilter');
+      const activityFilter = document.getElementById('activityFilter');
+      const rows = Array.from(document.querySelectorAll('#markbookRows tr[data-class]'));
+      const emptyRow = document.getElementById('emptyRow');
+
+      function updateMarkbook() {
+        const selectedClass = classFilter.value;
+        const selectedActivity = activityFilter.value;
+        const visibleRows = rows.filter((row) => {
+          const matches = (selectedClass === 'all' || row.dataset.class === selectedClass) && (selectedActivity === 'all' || row.dataset.activity === selectedActivity);
+          row.hidden = !matches;
+          return matches;
+        });
+        const progressValues = visibleRows.map((row) => Number(row.querySelector('.progress-ring')?.style.getPropertyValue('--progress')) || 0);
+        document.getElementById('visibleCount').textContent = visibleRows.length;
+        document.getElementById('studentCount').textContent = visibleRows.length;
+        document.getElementById('completionCount').textContent = `${progressValues.length ? Math.round(progressValues.reduce((sum, value) => sum + value, 0) / progressValues.length) : 0}%`;
+        document.getElementById('reviewCount').textContent = visibleRows.filter((row) => row.querySelector('.ai-flag:not(.is-clear)')).length;
+        if (emptyRow) emptyRow.hidden = visibleRows.length > 0;
+      }
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      updateDashboardTopbarState();
+      classFilter.addEventListener('change', updateMarkbook);
+      activityFilter.addEventListener('change', updateMarkbook);
+      updateMarkbook();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

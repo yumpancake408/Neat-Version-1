@@ -1,0 +1,41 @@
+<html lang="en">
+    <header>
+        <meta charset="utf-8" />
+  <title>Login - NEAt</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+    </header>
+
+  <body>
+    <div class="body_div">
+    <img class="logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="NEAtBanner Logo Small.png">
+  
+  <h3 style="text-align: center;">Login in below to</h3>
+  <h2 style="text-align: center;">{{school_name}}</h2>
+  <p>This NEAt instance is hosted by {{instance_hoster}}</p>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="error_div">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+  {% endwith %}
+  {% if error %}
+  <div class="error_div">{{ error }}</div>
+  {% endif %}
+    <form action="/login" method="POST">
+      <input type="hidden" name="school_id" value="{{ school_id }}">
+  <input type="username" name="username" placeholder="Username">
+<input type="password" name="password" placeholder="Password">
+<input type="submit" value="Log in">
+</form>
+</div>
+
+<div class="footer">
+<p>Contact {% if network_admin_email%}{{network_admin_email}} {% else %}notimplemented_yet:( {% endif %}for more concerns regarding NEAtStudy+.</p>
+</div>
+
+  </body>
+</html>
+

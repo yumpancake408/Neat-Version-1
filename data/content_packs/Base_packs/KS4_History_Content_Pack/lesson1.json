@@ -1,0 +1,10 @@
+﻿{
+    "name":  "The Weimar Republic and the Treaty of Versailles",
+    "content_pack":  "KS4 History: Weimar and Nazi Germany, 1918–1939",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l1.md",
+                      "2":  "L1T1.quiz",
+                      "3":  "L1T2.quiz"
+                  }
+}

@@ -1,0 +1,22 @@
+{
+    "type": "quiz",
+    "title": "Factors and Multiples Checkpoint",
+    "text": "Answer each question. You can type any valid equivalent answer form shown in acceptable_answers.",
+    "questions": [
+        {
+            "id": "Q1",
+            "text": "List all factors of 12 in ascending order.",
+            "acceptable_answers": ["1,2,3,4,6,12", "1 2 3 4 6 12"]
+        },
+        {
+            "id": "Q2",
+            "text": "Is 29 prime or composite?",
+            "acceptable_answers": ["prime", "it is prime"]
+        },
+        {
+            "id": "Q3",
+            "text": "Write the first 5 multiples of 7 separated by commas.",
+            "acceptable_answers": ["7,14,21,28,35", "7 14 21 28 35"]
+        }
+    ]
+}

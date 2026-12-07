@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+    <meta charset="utf-8" />
+    <title>{{ lesson.lesson_name }} - Lesson View</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='templates/styling.css') }}">
+    <link rel="stylesheet" href="{{ url_for('accessibility_css') }}">
+    <style>
+      .lesson-answer-options {
+        display: grid;
+        gap: 8px;
+      }
+
+      .lesson-option {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 10px 12px;
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+      }
+
+      .lesson-option:hover {
+        border-color: var(--brand);
+      }
+    </style>
+  </head>
+  <body class="dashboard-page lesson-view-page">
+    <div class="dashboard-shell staff-dashboard">
+      <header class="dashboard-topbar is-at-top">
+        <div class="dashboard-brand">
+          <img class="dashboard-brand__logo" src="{{ url_for('static', filename='images/NEAt_logo.svg') }}" alt="logo">
+          <div>
+            <p class="dashboard-kicker">Lesson view</p>
+            <h1>{{ lesson.lesson_name }}</h1>
+          </div>
+        </div>
+
+        <div class="dashboard-topbar__actions">
+          <span class="dashboard-school">{{ school_name }}</span>
+          {% if session.get('role') == 'teacher' %}
+            <a href="{{ url_for('teacher_content_manager') }}" class="button dashboard-logout">Back to Content Manager</a>
+          {% else %}
+            <a href="{{ url_for('dashboard') }}" class="button dashboard-logout">Back to Dashboard</a>
+          {% endif %}
+          <a href="{{ url_for('logout') }}" class="button dashboard-logout">Log out</a>
+        </div>
+      </header>
+
+      <main class="lesson-player-wrap">
+        <div class="lesson-progress card compact-card">
+          <div class="lesson-progress__head">
+            <h2>{{ lesson.content_pack }}</h2>
+            <p id="progressText" class="muted">Slide 1 of {{ lesson.slides|length }}</p>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuemin="1" aria-valuemax="{{ lesson.slides|length }}" aria-valuenow="1">
+            <div id="progressFill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <section class="lesson-stage card" aria-live="polite">
+          <article class="lesson-slide-card" id="lessonSlide"></article>
+          <div class="lesson-controls">
+            <button type="button" id="prevSlide">Previous</button>
+            <button type="button" id="nextSlide">Next</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer dashboard-footer">
+        <div class="dashboard-footer__inner">
+          <div>
+            <strong>{{ school_name }}</strong>
+            <p>Lesson player powered by NEAt</p>
+          </div>
+          <p class="dashboard-footer__host">Hosted by {{ instance_hoster }}</p>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      const dashboardTopbar = document.querySelector('.dashboard-topbar'); 
+      const lessonData = {{ lesson|tojson }}; /*Weirdly javascript doesn't like this, but this implementation is correct for flask.
+                                                           I believe editor software maybe doesn't understand jinja.*/
+      const isTeacher = {{ 'true' if session.get('role') == 'teacher' else 'false' }};
+      const assignmentPostId = {{ request.args.get('post_id', '')|tojson }};
+      const assignmentClassId = {{ request.args.get('class_id', '')|tojson }};
+      const assignmentStartedAt = Date.now();
+      const assignmentActivity = {
+        pack_folder: lessonData.pack_folder,
+        lesson_file: lessonData.lesson_file,
+        lesson_name: lessonData.lesson_name
+      };
+      const slides = Array.isArray(lessonData.slides) ? lessonData.slides : [];
+      const slideEl = document.getElementById('lessonSlide');
+      const progressText = document.getElementById('progressText');
+      const progressFill = document.getElementById('progressFill');
+      const prevBtn = document.getElementById('prevSlide');
+      const nextBtn = document.getElementById('nextSlide');
+      let currentQuizQuestions = [];
+      let index = 0;
+
+      function recordAssignmentEvent(eventType, extra = {}) {
+        if (!assignmentPostId || isTeacher) {
+          return Promise.resolve();
+        }
+        return fetch('/markbook/activity-event', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({
+            event_type: eventType,
+            post_id: assignmentPostId,
+            class_id: assignmentClassId,
+            activity: assignmentActivity,
+            ...extra
+          })
+        });
+      }
+
+      function escapeHtml(value) {
+        return String(value || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function renderQuestions(questions) {
+        if (!Array.isArray(questions) || !questions.length) {
+          return '';
+        }
+
+        const rows = questions.map((q, idx) => {
+          const answerText = Array.isArray(q.acceptable_answers) ? q.acceptable_answers.join(' | ') : '';
+          const teacherHint = isTeacher
+            ? `<span class="lesson-answer-key">Answer: ${escapeHtml(answerText)}</span>`
+            : '';
+          const answerControl = Array.isArray(q.options) && q.options.length
+            ? `<div class="lesson-answer-options">${q.options.map((option) => `
+                <label class="lesson-option">
+                  <input type="radio" name="quiz-input-${idx}" value="${escapeHtml(option.key)}" data-question-index="${idx}" />
+                  <span><strong>${escapeHtml(option.key)}.</strong> ${escapeHtml(option.text)}</span>
+                </label>
+              `).join('')}</div>`
+            : `<input class="lesson-answer-input" id="quiz-input-${idx}" type="text" data-question-index="${idx}" placeholder="Type your answer here" />`;
+
+          return `
+            <li class="lesson-question-row">
+              <p class="lesson-question-label"><strong>${escapeHtml(q.id)}:</strong> ${escapeHtml(q.text)}</p>
+              <div class="lesson-answer-row">
+                ${answerControl}
+                ${teacherHint}
+              </div>
+              <p class="lesson-question-result muted" id="quiz-result-${idx}"></p>
+            </li>
+          `;
+        }).join('');
+
+        return `<ol class="lesson-quiz-list">${rows}</ol><button type="button" id="checkQuizBtn">Check answers</button>`;
+      }
+
+      function normalizeAnswer(text) {
+        return String(text || '')
+          .toLowerCase()
+          .trim()
+          .replace(/\s+/g, ' ')
+          .replace(/\s*,\s*/g, ',');
+      }
+
+      function getQuestionAnswer(index) {
+        const selectedOption = document.querySelector(`input[type="radio"][data-question-index="${index}"]:checked`);
+        if (selectedOption) {
+          return selectedOption.value;
+        }
+
+        const textInput = document.querySelector(`.lesson-answer-input[data-question-index="${index}"]`);
+        return textInput ? textInput.value : '';
+      }
+
+      function getAcceptedAnswers(question) {
+        const accepted = Array.isArray(question.acceptable_answers)
+          ? question.acceptable_answers
+          : [];
+        const options = Array.isArray(question.options) ? question.options : [];
+        return accepted.map((answer) => {
+          const matchingOption = options.find((option) =>
+            normalizeAnswer(option.key) === normalizeAnswer(answer)
+            || normalizeAnswer(option.text) === normalizeAnswer(answer)
+          );
+          return matchingOption ? matchingOption.key : answer;
+        });
+      }
+
+      function getVideoEmbedUrl(rawLink) {
+        const link = String(rawLink || '').trim();
+        if (!link) {
+          return '';
+        }
+
+        try {
+          const parsed = new URL(link);
+          const host = parsed.hostname.toLowerCase();
+
+          if (host.includes('youtube.com')) {
+            const videoId = parsed.searchParams.get('v');
+            if (videoId) {
+              return `https://www.youtube.com/embed/${videoId}`;
+            }
+          }
+
+          if (host.includes('youtu.be')) {
+            const videoId = parsed.pathname.replace('/', '').trim();
+            if (videoId) {
+              return `https://www.youtube.com/embed/${videoId}`;
+            }
+          }
+
+          if (host.includes('vimeo.com')) {
+            const videoId = parsed.pathname.replace('/', '').trim();
+            if (videoId) {
+              return `https://player.vimeo.com/video/${videoId}`;
+            }
+          }
+        } catch (error) {
+          return link;
+        }
+
+        return link;
+      }
+
+      function bindQuizChecker() {
+        const checkBtn = document.getElementById('checkQuizBtn');
+        if (!checkBtn) {
+          return;
+        }
+
+        checkBtn.addEventListener('click', () => {
+          currentQuizQuestions.forEach((question, idx) => {
+            const result = document.getElementById(`quiz-result-${idx}`);
+            if (!result) {
+              return;
+            }
+
+            const userAnswer = normalizeAnswer(getQuestionAnswer(idx));
+            const accepted = getAcceptedAnswers(question).map(normalizeAnswer);
+            const correct = accepted.includes(userAnswer);
+
+            result.textContent = correct ? 'Correct' : 'Not quite, try again.';
+            result.classList.toggle('lesson-correct', correct);
+            result.classList.toggle('lesson-incorrect', !correct);
+          });
+          const score = currentQuizQuestions.reduce((total, question, idx) => {
+            const accepted = getAcceptedAnswers(question).map(normalizeAnswer);
+            return total + (accepted.includes(normalizeAnswer(getQuestionAnswer(idx))) ? 1 : 0);
+          }, 0);
+          recordAssignmentEvent('activity_completed', {
+            score,
+            max_score: currentQuizQuestions.length,
+            time_spent_seconds: Math.round((Date.now() - assignmentStartedAt) / 1000)
+          });
+        });
+      }
+
+      function renderSlide() {
+        if (!slides.length) {
+          slideEl.innerHTML = '<h2>No content available</h2><p class="muted">This lesson has no slides yet.</p>';
+          progressText.textContent = 'Slide 0 of 0';
+          prevBtn.disabled = true;
+          nextBtn.disabled = true;
+          return;
+        }
+
+        const slide = slides[index];
+        const current = index + 1;
+        const total = slides.length;
+        const ratio = (current / total) * 100;
+        const typeLabel = escapeHtml(slide.type || 'text');
+
+        let bodyHtml = '';
+
+        if (slide.type === 'video') {
+          const embedUrl = getVideoEmbedUrl(slide.link);
+          bodyHtml = `
+            <p>${escapeHtml(slide.text || 'Watch the video below:')}</p>
+            <div class="lesson-embed-wrap">
+              <iframe class="lesson-embed" src="${escapeHtml(embedUrl)}" title="Video content" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <p><a class="link" href="${escapeHtml(slide.link)}" target="_blank" rel="noopener">Open video in new tab</a></p>
+          `;
+        } else if (slide.type === 'webbing') {
+          bodyHtml = `
+            <p>${escapeHtml(slide.text || 'Explore this webpage below:')}</p>
+            <div class="lesson-embed-wrap">
+              <iframe class="lesson-embed" src="${escapeHtml(slide.link)}" title="Web content" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            </div>
+            <p><a class="link" href="${escapeHtml(slide.link)}" target="_blank" rel="noopener">Open webpage in new tab</a></p>
+          `;
+        } else if (slide.type === 'quiz') {
+          currentQuizQuestions = Array.isArray(slide.questions) ? slide.questions : [];
+          bodyHtml = `<p>${escapeHtml(slide.text || '')}</p>${renderQuestions(slide.questions)}`;
+        } else {
+          currentQuizQuestions = [];
+          const imageList = Array.isArray(slide.images) && slide.images.length
+            ? `<ul class="lesson-image-slots">${slide.images.map((img) => `<li>${escapeHtml(img)}</li>`).join('')}</ul>`
+            : '';
+          bodyHtml = `<p>${escapeHtml(slide.text || '')}</p>${imageList}`;
+        }
+
+        slideEl.innerHTML = `
+          <p class="lesson-chip">${typeLabel}</p>
+          <h2>${escapeHtml(slide.title || ('Slide ' + current))}</h2>
+          <p class="muted">File: ${escapeHtml(slide.source || '')}</p>
+          <div class="lesson-slide-body">${bodyHtml}</div>
+        `;
+
+        progressText.textContent = `Slide ${current} of ${total}`;
+        progressFill.style.width = `${ratio}%`;
+        prevBtn.disabled = index === 0;
+        nextBtn.disabled = index === total - 1;
+
+        if (slide.type === 'quiz') {
+          bindQuizChecker();
+        }
+      }
+
+      function updateDashboardTopbarState() {
+        if (!dashboardTopbar) {
+          return;
+        }
+
+        const atTop = window.scrollY <= 8;
+        dashboardTopbar.classList.toggle('is-at-top', atTop);
+        dashboardTopbar.classList.toggle('is-scrolled', !atTop);
+      }
+
+      prevBtn.addEventListener('click', () => {
+        if (index > 0) {
+          index -= 1;
+          renderSlide();
+        }
+      });
+
+      nextBtn.addEventListener('click', () => {
+        if (index < slides.length - 1) {
+          index += 1;
+          renderSlide();
+        }
+      });
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowRight') {
+          nextBtn.click();
+        }
+        if (event.key === 'ArrowLeft') {
+          prevBtn.click();
+        }
+      });
+
+      renderSlide();
+      recordAssignmentEvent('activity_opened');
+      updateDashboardTopbarState();
+      window.addEventListener('scroll', updateDashboardTopbarState, { passive: true });
+      window.addEventListener('resize', updateDashboardTopbarState);
+    </script>
+  </body>
+</html>

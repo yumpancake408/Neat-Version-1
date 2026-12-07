@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Desertification",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l9.md",
+                      "2":  "L9T1.quiz",
+                      "3":  "L9T2.quiz"
+                  }
+}

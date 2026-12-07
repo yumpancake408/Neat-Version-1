@@ -1,0 +1,10 @@
+﻿{
+    "name":  "Hot Deserts",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l8.md",
+                      "2":  "L8T1.quiz",
+                      "3":  "L8T2.quiz"
+                  }
+}

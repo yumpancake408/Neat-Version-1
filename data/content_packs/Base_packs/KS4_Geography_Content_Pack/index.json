@@ -1,0 +1,31 @@
+﻿{
+    "name":  "KS4_Geography_Content_Pack",
+    "about":  "Converted content pack",
+    "lessons":  {
+                    "1":  "lesson1.json",
+                    "2":  "lesson2.json",
+                    "3":  "lesson3.json",
+                    "4":  "lesson4.json",
+                    "5":  "lesson5.json",
+                    "6":  "lesson6.json",
+                    "7":  "lesson7.json",
+                    "8":  "lesson8.json",
+                    "9":  "lesson9.json",
+                    "10":  "lesson10.json",
+                    "11":  "lesson11.json",
+                    "12":  "lesson12.json",
+                    "13":  "lesson13.json",
+                    "14":  "lesson14.json",
+                    "15":  "lesson15.json",
+                    "16":  "lesson16.json",
+                    "17":  "lesson17.json",
+                    "18":  "lesson18.json",
+                    "19":  "lesson19.json",
+                    "20":  "lesson20.json",
+                    "21":  "lesson21.json",
+                    "22":  "lesson22.json",
+                    "23":  "lesson23.json",
+                    "24":  "lesson24.json",
+                    "25":  "lesson25.json"
+                }
+}

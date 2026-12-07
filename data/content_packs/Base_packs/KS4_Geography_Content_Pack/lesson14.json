@@ -1,0 +1,10 @@
+﻿{
+    "name":  "River Flooding \u0026 Management",
+    "content_pack":  "KS4 Geography: Comprehensive 25-Lesson Content Pack",
+    "stages":  "4",
+    "structure":  {
+                      "1":  "welcomeslide_l14.md",
+                      "2":  "L14T1.quiz",
+                      "3":  "L14T2.quiz"
+                  }
+}
