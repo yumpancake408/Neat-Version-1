@@ -74,7 +74,8 @@ class dbmgr(Inherit_Utilities):
 
 
     def start(self):
-        self.management = sqlite3.connect(str(PROJECT_ROOT / "data" / "SCH.db"))
+        print("Added Cross Platform Support")
+        self.management = sqlite3.connect(str(PROJECT_ROOT / "data" / "SCH.DB"))
         self.manage = self.management.cursor()
 
     def clean_up(self):
