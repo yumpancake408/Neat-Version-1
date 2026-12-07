@@ -125,9 +125,14 @@ def trigger_thread():
 
 #WHEN LINUXIFY FIX PATHS
 if __name__ == "__main__":
-    url = Path(
-        r"C:\Users\tomwi\Documents\Computer Science (A-level)\Actual NEA"
-        r"\Project Remi\data\schools\0\markbook\posts\2e78112fcd914184879983dd9fee3d0f.json"
+    url = (
+        Path(__file__).resolve().parent
+        / "data"
+        / "schools"
+        / "0"
+        / "markbook"
+        / "posts"
+        / "2e78112fcd914184879983dd9fee3d0f.json"
     )
     add_content(url)
     try:

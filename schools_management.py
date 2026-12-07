@@ -4,7 +4,6 @@ from pathlib import Path
 import sys, time
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-path = str(PROJECT_ROOT)
 LOCK_PATH = PROJECT_ROOT / "security.lock"
 if __name__ =="__main__":
     print("This is a module, not a main program. This must be imported not used directly.")#
@@ -75,7 +74,7 @@ class dbmgr(Inherit_Utilities):
 
 
     def start(self):
-        self.management = sqlite3.connect(path+"\\data\\SCH.db")
+        self.management = sqlite3.connect(str(PROJECT_ROOT / "data" / "SCH.db"))
         self.manage = self.management.cursor()
 
     def clean_up(self):
